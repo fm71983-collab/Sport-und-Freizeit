@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Shanghai – Dart</title>
+<style>
+:root{--bg:#0f1512;--card:#18211c;--line:#2a3830;--txt:#eef3ef;--mut:#8fa197;--red:#d8423a;--grn:#2f9e5b;--gold:#e8b84a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:8px 0 4px;letter-spacing:.5px}
+h1 span{color:var(--red)}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+input[type=text]{width:100%;background:#0c110e;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px;font-size:16px}
+.row{display:flex;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--txt);background:#26332b;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35}
+.pri{background:var(--grn);font-weight:600}
+.danger{background:#5a2420}
+.x{background:transparent;color:var(--mut);padding:8px 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:60px}
+.seg button.on{background:var(--grn);font-weight:600}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.tog small{color:var(--mut);display:block;font-size:12px}
+.sw{width:50px;height:30px;border-radius:15px;background:#33423a;position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--grn)}.sw.on::after{left:23px}
+.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.round{font-size:13px;color:var(--mut)}
+.target{text-align:center;padding:18px 10px 12px}
+.target .who{font-size:20px;font-weight:600}
+.target .num{font-size:84px;font-weight:800;line-height:1;margin:6px 0;color:var(--gold)}
+.target .lbl{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.darts{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.dart{width:70px;height:46px;border-radius:10px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--mut)}
+.dart.f{border-style:solid;color:var(--txt);background:#0c110e}
+.dart.S{border-color:#6c8a78}.dart.D{border-color:var(--grn);color:#7fe0a5}.dart.T{border-color:var(--red);color:#ff8f87}
+.turnpts{text-align:center;color:var(--mut);font-size:14px;min-height:20px}
+.pad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pad button{padding:20px 6px;font-size:18px;font-weight:700}
+.pad .s{background:#2b3a31}
+.pad .d{background:#1f5a38}
+.pad .t{background:#7a2a25}
+.pad .m{grid-column:span 2;background:#2a2f2c}
+.pad .u{background:#2a2f2c}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tr.cur td{background:#20302688}
+td.tot{font-weight:700}
+.scroll{overflow-x:auto}
+.sh{color:var(--gold);font-weight:700}
+.toast{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+.toast .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center}
+.toast h2{margin:0 0 6px;font-size:30px}
+.toast p{color:var(--mut);margin:0 0 18px}
+.big{font-size:44px}
+.rules{font-size:14px;color:var(--mut)}
+.rules b{color:var(--txt)}
+.rules ul{padding-left:18px;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- SETUP -->
+<section id="setup">
+  <h1>🎯 <span>Shanghai</span></h1>
+  <p class="sub">Dart-Zähler für 1–8 Spieler</p>
+
+  <div class="card">
+    <label>Spieler</label>
+    <div id="plist"></div>
+    <div class="row"><input type="text" id="pname" placeholder="Name eingeben" maxlength="16"><button id="padd">＋</button></div>
+  </div>
+
+  <div class="card">
+    <label>Anzahl Runden (Ziele 1 bis …)</label>
+    <div class="seg" id="rounds">
+      <button data-v="7" class="on">7</button><button data-v="9">9</button><button data-v="10">10</button><button data-v="20">20</button>
+    </div>
+    <div class="tog">
+      <div>Shanghai = Sofortsieg<small>Single + Double + Triple der Zielzahl in einer Aufnahme</small></div>
+      <button class="sw on" id="optSh"></button>
+    </div>
+    <div class="tog">
+      <div>Bull als letzte Runde<small>Single Bull = 25, Bullseye = 50</small></div>
+      <button class="sw" id="optBull"></button>
+    </div>
+  </div>
+
+  <button class="pri" id="start" style="width:100%;padding:16px;font-size:18px">Spiel starten</button>
+  <button id="resume" class="hidden" style="width:100%;margin-top:8px">Letztes Spiel fortsetzen</button>
+
+  <div class="card rules" style="margin-top:12px">
+    <b>Regeln</b>
+    <ul>
+      <li>Runde 1 zielt auf die 1, Runde 2 auf die 2 usw.</li>
+      <li>Jeder wirft 3 Darts. Nur Treffer auf die Zielzahl zählen: Single ×1, Double ×2, Triple ×3.</li>
+      <li><b>Shanghai:</b> Single, Double und Triple der Zielzahl in einer Aufnahme (Reihenfolge egal) – Sofortsieg.</li>
+      <li>Sonst gewinnt nach der letzten Runde die höchste Punktzahl.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="hidden">
+  <div class="top">
+    <button class="x" id="quit">✕ Beenden</button>
+    <div class="round" id="roundlbl"></div>
+  </div>
+
+  <div class="card target">
+    <div class="who" id="who"></div>
+    <div class="lbl">Ziel</div>
+    <div class="num" id="tnum"></div>
+    <div class="darts" id="darts"></div>
+    <div class="turnpts" id="turnpts"></div>
+  </div>
+
+  <div class="pad" id="pad">
+    <button class="s" data-m="1">Single</button>
+    <button class="d" data-m="2">Double</button>
+    <button class="t" data-m="3">Triple</button>
+    <button class="m" data-m="0">Daneben</button>
+    <button class="u" id="undo">↶ Zurück</button>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="scroll"><table id="board"></table></div>
+  </div>
+</section>
+</div>
+
+<div class="toast hidden" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let players=[], cfg={rounds:7, sh:true, bull:false}, G=null;
+
+// --- storage (optional) ---
+function save(){try{localStorage.setItem('shanghai',JSON.stringify({players,cfg,G}))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem('shanghai')||'null')}catch(e){return null}}
+
+// --- setup ---
+function renderPlayers(){
+  $('plist').innerHTML=players.map((p,i)=>`<div class="row" style="margin-bottom:6px"><div style="flex:1;padding:10px;background:#0c110e;border-radius:10px">${i+1}. ${esc(p)}</div><button class="x" data-del="${i}">✕</button></div>`).join('');
+  $('start').disabled=players.length<1;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function addPlayer(){
+  const v=$('pname').value.trim(); if(!v||players.length>=8) return;
+  players.push(v); $('pname').value=''; renderPlayers(); save();
+}
+$('padd').onclick=addPlayer;
+$('pname').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});
+$('plist').onclick=e=>{const i=e.target.dataset.del; if(i!==undefined){players.splice(+i,1);renderPlayers();save()}};
+$('rounds').onclick=e=>{const v=e.target.dataset.v; if(!v)return; cfg.rounds=+v; [...$('rounds').children].forEach(b=>b.classList.toggle('on',b===e.target)); save()};
+$('optSh').onclick=()=>{cfg.sh=!cfg.sh;$('optSh').classList.toggle('on',cfg.sh);save()};
+$('optBull').onclick=()=>{cfg.bull=!cfg.bull;$('optBull').classList.toggle('on',cfg.bull);save()};
+
+function targets(){const t=[];for(let i=1;i<=cfg.rounds;i++)t.push(i);if(cfg.bull)t.push(25);return t}
+
+$('start').onclick=()=>{
+  if(!players.length) return;
+  G={t:targets(), r:0, p:0, darts:[], scores:players.map(()=>[]), over:false, history:[]};
+  show('game'); render(); save();
+};
+$('resume').onclick=()=>{show('game');render()};
+$('quit').onclick=()=>modal(`<h2>Spiel beenden?</h2><p>Der Spielstand geht verloren.</p><div class="row"><button style="flex:1" onclick="closeModal()">Weiterspielen</button><button class="danger" style="flex:1" onclick="endGame()">Beenden</button></div>`);
+function endGame(){G=null;save();closeModal();show('setup');$('resume').classList.add('hidden')}
+
+function show(id){$('setup').classList.toggle('hidden',id!=='setup');$('game').classList.toggle('hidden',id!=='game')}
+
+// --- game logic ---
+const L=['–','S','D','T'];
+function cur(){return G.t[G.r]}
+function dartPts(m){const t=cur(); if(t===25) return m===0?0:(m===1?25:50); return m*t}
+
+$('pad').onclick=e=>{
+  const m=e.target.dataset.m; if(m===undefined||!G||G.over) return;
+  if(cur()===25 && +m===3) return;
+  if(G.darts.length>=3) return;
+  G.history.push(JSON.stringify({r:G.r,p:G.p,darts:G.darts,scores:G.scores}));
+  G.darts.push(+m);
+  if(G.darts.length===3) finishTurn(); else {render();save()}
+};
+$('undo').onclick=()=>{
+  if(!G||!G.history.length) return;
+  const h=JSON.parse(G.history.pop()); Object.assign(G,h); G.over=false; render(); save();
+};
+
+function finishTurn(){
+  const d=G.darts, pts=d.reduce((a,m)=>a+dartPts(m),0);
+  const isSh = cur()!==25 && d.includes(1)&&d.includes(2)&&d.includes(3);
+  G.scores[G.p][G.r]={pts, sh:isSh};
+  render();
+  if(isSh && cfg.sh){
+    G.over=true; save();
+    return setTimeout(()=>modal(`<div class="big">🏆</div><h2>SHANGHAI!</h2><p><b style="color:var(--txt)">${esc(players[G.p])}</b> trifft Single, Double und Triple auf die ${cur()} und gewinnt sofort.</p>${endButtons()}`),350);
+  }
+  const msg = isSh ? `Shanghai! ${pts} Punkte` : `${pts} Punkte`;
+  setTimeout(()=>{
+    G.darts=[]; G.p++;
+    if(G.p>=players.length){G.p=0;G.r++}
+    if(G.r>=G.t.length){G.over=true; save(); render(); return finalModal()}
+    render(); save(); flash(msg);
+  },450);
+}
+function total(i){return G.scores[i].reduce((a,s)=>a+(s?s.pts:0),0)}
+function finalModal(){
+  const tots=players.map((_,i)=>total(i)), max=Math.max(...tots);
+  const win=players.filter((_,i)=>tots[i]===max);
+  const rank=players.map((n,i)=>({n,t:tots[i]})).sort((a,b)=>b.t-a.t);
+  modal(`<div class="big">🏆</div><h2>${win.length>1?'Unentschieden!':esc(win[0])+' gewinnt!'}</h2>
+  <p>${win.length>1?esc(win.join(' & '))+' mit je '+max+' Punkten':max+' Punkte'}</p>
+  <table style="margin-bottom:16px">${rank.map((r,i)=>`<tr><td>${i+1}. ${esc(r.n)}</td><td class="tot">${r.t}</td></tr>`).join('')}</table>${endButtons()}`);
+}
+function endButtons(){return `<div class="row"><button style="flex:1" onclick="closeModal();undoLast()">↶ Zurück</button><button class="pri" style="flex:1" onclick="rematch()">Revanche</button></div><button class="x" style="width:100%;margin-top:8px" onclick="endGame()">Neues Spiel einrichten</button>`}
+function undoLast(){$('undo').click()}
+function rematch(){closeModal(); // Startspieler rotiert
+  players.push(players.shift());
+  G={t:targets(),r:0,p:0,darts:[],scores:players.map(()=>[]),over:false,history:[]}; render(); save();}
+
+// --- render ---
+function render(){
+  if(!G) return;
+  const t=cur()??G.t[G.t.length-1], last=G.r>=G.t.length;
+  $('roundlbl').textContent=`Runde ${Math.min(G.r+1,G.t.length)} / ${G.t.length}`;
+  $('who').textContent=players[G.p]+(players.length>1?'':'');
+  $('tnum').textContent=t===25?'BULL':t;
+  $('pad').querySelector('.t').disabled = t===25;
+  $('pad').querySelector('.s').textContent = t===25?'Bull 25':'Single';
+  $('pad').querySelector('.d').textContent = t===25?'Bullseye':'Double';
+  $('darts').innerHTML=[0,1,2].map(i=>{const m=G.darts[i]; return m===undefined?`<div class="dart">${i+1}</div>`:`<div class="dart f ${L[m]}">${m?L[m]+(t===25?'B':t):'✕'}</div>`}).join('');
+  const tp=G.darts.reduce((a,m)=>a+dartPts(m),0);
+  $('turnpts').textContent=G.darts.length?`Aufnahme: ${tp} · Gesamt: ${total(G.p)+tp}`:`Gesamt: ${total(G.p)}`;
+  $('undo').disabled=!G.history.length;
+  // board
+  let h='<tr><th>Spieler</th>'+G.t.map((x,i)=>`<th style="${i===G.r?'color:var(--gold)':''}">${x===25?'B':x}</th>`).join('')+'<th>Σ</th></tr>';
+  players.forEach((n,i)=>{
+    h+=`<tr class="${i===G.p&&!G.over?'cur':''}"><td>${esc(n)}</td>`+G.t.map((_,r)=>{const s=G.scores[i][r]; return `<td class="${s&&s.sh?'sh':''}">${s?s.pts:''}</td>`}).join('')+`<td class="tot">${total(i)}</td></tr>`;
+  });
+  $('board').innerHTML=h;
+}
+
+// --- modal / flash ---
+function modal(html){$('mbox').innerHTML=html;$('modal').classList.remove('hidden')}
+function closeModal(){$('modal').classList.add('hidden')}
+let ft; function flash(msg){
+  let el=$('flash'); if(!el){el=document.createElement('div');el.id='flash';el.style.cssText='position:fixed;left:50%;top:20px;transform:translateX(-50%);background:#26332b;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:600;z-index:8;transition:opacity .3s';document.body.appendChild(el)}
+  el.textContent=msg; el.style.opacity=1; clearTimeout(ft); ft=setTimeout(()=>el.style.opacity=0,1300);
+}
+
+// --- init ---
+(function(){
+  const s=load();
+  if(s){players=s.players||[];cfg=Object.assign(cfg,s.cfg||{});G=s.G||null}
+  [...$('rounds').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===cfg.rounds));
+  $('optSh').classList.toggle('on',cfg.sh);$('optBull').classList.toggle('on',cfg.bull);
+  if(G&&!G.over)$('resume').classList.remove('hidden'); else G=null;
+  renderPlayers();
+})();
+</script>
+</body>
+</html>
