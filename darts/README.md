@@ -6,6 +6,7 @@ Stand im Repository = veröffentlichte Artefakt-Version `1794866150-5dc3`, am 01
 
 ## Dateien
 
+- `docs/KONZEPT.md` – Konzept für die Weiterentwicklung zu Version 2.0 (Entwurf zur Freigabe).
 - `index.html` – die gesamte App (Einrichtung, Spiel mit Eingabefeld Single/Double/Triple/Daneben, Rückgängig, Punktetabelle, Revanche). Spielstand im `localStorage` unter dem Schlüssel `shanghai`.
 
 ## Veröffentlichen
