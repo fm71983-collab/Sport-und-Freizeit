@@ -1596,10 +1596,22 @@ function playerStatsDialog(id){
 }
 
 /* Datensicherung */
+/* Download-Funktion des Artefakt-Viewers (fehlt außerhalb von claude.ai → null) */
+const DL = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+let DLns; DL.then(n => { DLns = n; });
 function exportData(){
   const json = JSON.stringify(dump(), null, 2), name = 'darts-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
+  if(DLns){   // im Claude-Artefakt: Speichern über den Viewer (direkt im Klick aufrufen)
+    DLns.save({filename:name, data:json}).then(() => toast('Sicherung gespeichert'))
+      .catch(e => { if(e && e.code === 'declined') toast('Sicherung abgebrochen'); else if(e && e.code === 'rate_limited') toast('Bitte kurz warten und erneut versuchen'); else exportText(json, name, false); });
+    return;
+  }
+  if(window.claude){ exportText(json, name, false); return; }   // Viewer ohne Download-Erlaubnis
   let ok = false;
   try{ const b = new Blob([json], {type:'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); ok = true; }catch(e){}
+  exportText(json, name, ok);
+}
+function exportText(json, name, ok){
   dialog({title:'Sicherung', wide:true, body:`<p>${ok ? `Die Datei <b>${name}</b> wurde zum Herunterladen angeboten. Falls nichts passiert ist, kopiere den Text unten und speichere ihn als Datei.` : 'Kopiere den Text und speichere ihn als Datei.'}</p><textarea id="expTxt" readonly>${esc(json)}</textarea>`,
     actions:[{label:'Text kopieren', icon:'check', keep:true, fn:() => { const t = $('#expTxt'); t.select(); try{ navigator.clipboard.writeText(t.value).then(() => toast('Kopiert')); }catch(e){ document.execCommand('copy'); toast('Kopiert'); } }}, {label:'Schließen'}]});
 }

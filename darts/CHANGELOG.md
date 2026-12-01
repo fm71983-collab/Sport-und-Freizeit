@@ -23,7 +23,7 @@
 
 **Bekannte Einschränkungen**
 - Daten liegen nur auf dem jeweiligen Gerät (so gewünscht). Wird der Browser-Speicher geleert, hilft nur die JSON-Sicherung.
-- Ob die Sicherungsdatei direkt heruntergeladen wird, hängt von der Umgebung ab. Ersatzweise wird der Text zum Kopieren angezeigt.
+- Im Claude-Artefakt wird die Sicherungsdatei über die Download-Funktion des Viewers gespeichert (mit Bestätigung). Ist sie nicht verfügbar, wird der Text zum Kopieren angezeigt.
 - Echtes Vollbild ist nicht überall verfügbar (z. B. iPhone-Safari, eingebettete Ansicht). Dann greift der bildschirmfüllende Ersatz.
 - Die Schriften werden von Google Fonts geladen. Offline wird die Systemschrift verwendet.
 

@@ -21,6 +21,6 @@ Ein Spiel wird als Liste der Aufnahmen gespeichert (`t: [{d:[{s,m}], c}]` bzw. `
 
 ## Veröffentlichen
 
-Mit dem Artifact-Tool auf dieselbe URL (`url` = obiger Link), `file_path` = `darts/index.html`. Es sind keine Fähigkeiten hinterlegt. Gleiche URL = gleicher Speicherort, damit bleiben die Daten der Nutzer erhalten.
+Mit dem Artifact-Tool auf dieselbe URL (`url` = obiger Link), `file_path` = `darts/index.html`. Hinterlegte Fähigkeit: `downloads` (für die JSON-Sicherung). Beim Neuveröffentlichen `capabilities` weglassen, dann bleibt sie erhalten. Gleiche URL = gleicher Speicherort, damit bleiben die Daten der Nutzer erhalten.
 
 Spätere Android-Fassung (nur auf Anweisung): Paketkennung `de.sportundfreizeit.darts`.
