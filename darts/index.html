@@ -504,9 +504,10 @@ const MIGRATE = {};
 
 function boot(){
   let meta = store.get('meta');
-  if(!meta){
+  if(!meta || typeof meta !== 'object' || typeof meta.schema !== 'number'){
+    const hasData = ['players','history','game','setups','settings'].some(k => store.raw(KEY + ':' + k) != null);
     meta = {schema:SCHEMA, created:Date.now()};
-    migrateV1();
+    if(!hasData) migrateV1();     // nur bei echter Erstinstallation
   } else if(meta.schema < SCHEMA){
     store.set('backup-schema-' + meta.schema, {players:store.get('players'), settings:store.get('settings'), game:store.get('game'), history:store.get('history'), setups:store.get('setups')});
     for(let n = meta.schema; n < SCHEMA; n++) if(MIGRATE[n]) MIGRATE[n]();
@@ -516,14 +517,45 @@ function boot(){
   store.set('meta', meta);
   loadAll();
 }
+const okId = x => typeof x === 'string' && /^[\w-]{1,40}$/.test(x);
+const okColor = x => typeof x === 'string' && /^#[0-9a-fA-F]{6}$/.test(x);
+/* Optionen einer Variante auf erlaubte Werte zurückführen */
+function cleanOpts(v, o){
+  const V = VAR[v], r = {}; o = o && typeof o === 'object' ? o : {};
+  V.opts.forEach(op => { const x = o[op.k]; r[op.k] = op.t === 'tog' ? (typeof x === 'boolean' ? x : op.def) : (op.c.some(c => c[0] === x) ? x : op.def); });
+  return Object.assign(r, V.fixed || {});
+}
 function loadAll(){
-  const p = store.get('players'); S.players = Array.isArray(p) ? p.filter(x => x && x.id && x.name) : [];
-  const s = store.get('settings'); if(s && typeof s === 'object') Object.assign(S.settings, s);
-  const h = store.get('history'); S.history = Array.isArray(h) ? h.filter(x => x && x.id) : [];
-  const u = store.get('setups'); S.setups = u && typeof u === 'object' ? u : {};
+  const p = store.get('players');
+  S.players = (Array.isArray(p) ? p : []).filter(x => x && okId(x.id) && typeof x.name === 'string' && x.name.trim())
+    .map((x, i) => ({id:x.id, name:x.name.slice(0, 16), color:okColor(x.color) ? x.color : COLORS[i % COLORS.length]}));
+  const s = store.get('settings');
+  if(s && typeof s === 'object'){
+    if(['dark','light','auto'].includes(s.theme)) S.settings.theme = s.theme;
+    if(['seg','sum'].includes(s.input)) S.settings.input = s.input;
+    ['vibrate','autoNext'].forEach(k => { if(typeof s[k] === 'boolean') S.settings[k] = s[k]; });
+  }
+  const h = store.get('history');
+  S.history = (Array.isArray(h) ? h : []).filter(x => x && typeof x.id === 'string' && VAR[x.v] && Array.isArray(x.p) && x.p.every(okId))
+    .map(x => ({id:x.id, v:x.v, o:cleanOpts(x.v, x.o), ts:+x.ts || 0, p:x.p,
+      names:x.p.map((_, i) => String((Array.isArray(x.names) && x.names[i]) || 'Spieler ' + (i + 1)).slice(0, 16)),
+      win:(Array.isArray(x.win) ? x.win : []).filter(okId), stats:Array.isArray(x.stats) ? x.stats.map(y => y && typeof y === 'object' ? y : {}) : []}));
+  const u = store.get('setups'); S.setups = {};
+  if(u && typeof u === 'object'){
+    if(Array.isArray(u._last)) S.setups._last = u._last.filter(okId);
+    Object.keys(VAR).forEach(k => { const x = u[k]; if(x && typeof x === 'object') S.setups[k] = {o:cleanOpts(k, x.o), p:(Array.isArray(x.p) ? x.p : []).filter(okId)}; });
+  }
   const g = store.get('game'); S.game = null;
-  if(g && VAR[g.v] && Array.isArray(g.p) && Array.isArray(g.t) && g.t.length){
-    try{ sim(g); S.game = g; }catch(e){ store.set('game-defekt', g); }
+  if(g && VAR[g.v] && Array.isArray(g.p) && g.p.length && g.p.length <= MAXP && g.p.every(okId) && Array.isArray(g.t) && g.t.length){
+    try{
+      const gg = {id:okId(g.id) ? g.id : uid(), v:g.v, o:cleanOpts(g.v, g.o), p:g.p, names:g.p.map((_, i) => String((Array.isArray(g.names) && g.names[i]) || '').slice(0, 16)), ts:+g.ts || Date.now(),
+        t:g.t.map(t => { const r = {c:!!t.c, d:[]};
+          if(t.sum != null){ r.sum = Math.max(0, Math.min(180, +t.sum || 0)); r.n = [1,2,3].includes(t.n) ? t.n : 3; }
+          else r.d = (Array.isArray(t.d) ? t.d : []).slice(0, 3).map(d => { const sv = +d.s, m = +d.m;
+            return (sv >= 1 && sv <= 20 && m >= 1 && m <= 3) || (sv === 25 && (m === 1 || m === 2)) ? {s:sv, m} : {s:0, m:1}; });
+          return r; })};
+      sim(gg); S.game = gg;
+    }catch(e){ store.set('game-defekt', g); }
   }
 }
 
@@ -542,7 +574,10 @@ function migrateV1(){
   const G = old.G;
   if(G && !G.over && Array.isArray(G.t) && Array.isArray(G.scores) && ids.length){
     try{
-      const g = {id:uid(), v:'shanghai', o, p:ids.slice(), t:[], ts:Date.now()};
+      // Die laufende Partie behält ihre eigenen Ziele (Einstellungen konnten in v1 während des Spiels geändert werden)
+      const nr = G.t.filter(x => x !== 25).length;
+      const go2 = {rounds:nr, sh:o.sh, bull:G.t.includes(25)};
+      const g = {id:uid(), v:'shanghai', o:go2, p:ids.slice(), t:[], ts:Date.now()};
       for(let r = 0; r <= G.r && r < G.t.length; r++){
         for(let p = 0; p < ids.length; p++){
           if(r === G.r && p >= G.p) break;
@@ -616,6 +651,7 @@ VAR.x01 = {
     if(!s.inOk[p]){ if(total > 0) s.inOk[p] = true; else return; }
     const r = s.rest[p] - total;
     if(r < 0 || (o.out !== 's' && r === 1)){ s.rest[p] = s.t0; s.inOk[p] = s.i0; T.bust = true; T.pts = 0; T.msg = 'Überworfen'; return; }
+    if(r === 0 && o.out !== 's' && !checkout(s.rest[p], nd, o.out)){ s.rest[p] = s.t0; s.inOk[p] = s.i0; T.bust = true; T.pts = 0; T.msg = 'Überworfen'; return; }
     s.rest[p] = r; T.pts = total;
     if(r === 0) x01Leg(s, p);
   },
@@ -645,9 +681,9 @@ VAR.x01 = {
     const p = s.turn ? s.turn.p : s.cur, o = s.o, T = s.turn;
     let sub = '';
     if(!s.inOk[p]) sub = 'Wartet auf ' + (o.in === 'd' ? 'ein Double' : 'ein Double oder Triple');
-    else if(o.out !== 's' && s.rest[p] <= 170 && T && !T.done){
+    else if(o.out !== 's' && s.rest[p] <= (o.out === 'm' ? 180 : 170) && T && !T.done){
       const left = 3 - T.d.length, co = checkout(s.rest[p], left, o.out);
-      sub = co ? `<span class="co">Checkout: <em>${co}</em></span>` : (s.rest[p] <= 170 ? `Kein Checkout mit ${left} Pfeil${left > 1 ? 'en' : ''}` : '');
+      sub = co ? `<span class="co">Checkout: <em>${co}</em></span>` : `Kein Checkout mit ${left} Pfeil${left > 1 ? 'en' : ''}`;
     }
     let meta = '';
     if(o.sets > 1) meta = `Set ${sum(s.sets) + 1} · Leg ${sum(s.legs) + 1} · Sieg bei ${o.sets} Sets`;
@@ -703,7 +739,7 @@ function setCost(d){
 }
 const COC = {};
 function checkout(rest, left, out){
-  if(out === 's' || rest > 170 || rest < 2 || left < 1) return null;
+  if(out === 's' || rest > (out === 'm' ? 180 : 170) || rest < 2 || left < 1) return null;
   const k = out + left + ':' + rest;
   if(k in COC) return COC[k];
   const fins = ALLD.filter(d => finCost(d, out) != null);
@@ -731,8 +767,7 @@ VAR.cricket = {
   start(s){ s.turn.marks = 0; },
   dart(s, d){
     const p = s.cur, i = FIELDS.indexOf(d.s), o = s.o, T = s.turn;
-    if(!d.s || i < 0) return false;
-    for(let h = 0; h < d.m; h++){
+    if(d.s && i >= 0) for(let h = 0; h < d.m; h++){
       if(s.mk[p][i] < 3){ s.mk[p][i]++; T.marks++; }
       else if(o.mode === 'std'){ if(s.mk.some((m, q) => q !== p && m[i] < 3)){ s.pt[p] += d.s; T.pts += d.s; T.marks++; } }
       else if(o.mode === 'cut'){ let any = false; s.mk.forEach((m, q) => { if(q !== p && m[i] < 3){ s.pt[q] += d.s; any = true; } }); if(any){ T.pts += d.s; T.marks++; } }
@@ -874,12 +909,12 @@ VAR.atc = {
       const adv = s.o.mode === 'skip' && t !== 25 ? d.m : 1;
       const cap = t === 25 || !s.o.bull ? s.q.length : s.q.length - 1;
       const np = Math.min(s.pos[p] + adv, cap);
-      T.pts += np - s.pos[p]; s.pos[p] = np;
+      T.pts += np - s.pos[p]; s.pos[p] = np; T.hits = (T.hits || 0) + 1;
       if(np >= s.q.length){ s.over = true; s.win = [p]; T.msg = 'Geschafft!'; return true; }
     }
     return false;
   },
-  acc(s){ const T = s.turn, a = s.st[T.p]; a.darts += T.d.length; a.hits += T.pts; },
+  acc(s){ const T = s.turn, a = s.st[T.p]; a.darts += T.d.length; a.hits += T.hits || 0; },
   end(s){ s.cur = (s.cur + 1) % s.pos.length; },
   turnText(s, T){ return {msg:T.pts ? `${T.pts} Feld${T.pts > 1 ? 'er' : ''} weiter` : 'Kein Treffer', sub:'Nächstes Ziel ' + tname(this.target(s, T.p))}; },
   pad(s){
@@ -990,16 +1025,36 @@ function buzz(){ if(S.settings.vibrate && navigator.vibrate) try{ navigator.vibr
 const TABS = [['play','Spielen','target'],['players','Spieler','users'],['stats','Statistik','chart'],['more','Mehr','sliders']];
 const nav = {stack:[{v:'play'}]};
 const cv = () => nav.stack[nav.stack.length - 1];
+function saveNav(){ try{ sessionStorage.setItem(KEY + ':nav', JSON.stringify(nav.stack)); }catch(e){} }
 function go(v, data, replace){
   if(replace){ nav.stack[nav.stack.length - 1] = {v, data}; history.replaceState({n:nav.stack.length}, ''); }
   else { nav.stack.push({v, data}); history.pushState({n:nav.stack.length}, ''); }
-  render(true);
+  saveNav(); render(true);
 }
 function back(){ history.back(); }
-window.addEventListener('popstate', () => {
+window.addEventListener('popstate', e => {
+  if(UI.skipPop && Date.now() < UI.skipPop && !DLG.length){ UI.skipPop = 0; return; }   // verspätetes Ereignis nach Sicherheitsnetz
+  UI.skipPop = 0;
   if(DLG.length){ popDialog(); return; }
-  if(nav.stack.length > 1){ nav.stack.pop(); render(true); }
+  if(nav.stack.length > 1){ nav.stack.pop(); saveNav(); render(true); return; }
+  // Nichts mehr zurück: alte Einträge (z. B. nach Neuladen) überspringen und die App verlassen
+  history.back();
 });
+/* Nach dem Neuladen die Ansichtenfolge wiederherstellen, passend zum Verlaufseintrag */
+function restoreNav(){
+  const st = history.state;
+  let saved = null; try{ saved = JSON.parse(sessionStorage.getItem(KEY + ':nav') || 'null'); }catch(e){}
+  if(st && Array.isArray(saved) && saved.length && saved.every(x => x && VIEWS[x.v])){
+    const n = st.n || saved.length;
+    nav.stack = saved.slice(0, n).filter(x => x.v !== 'game' || S.game).filter(x => x.v !== 'setup' || (x.data && VAR[x.data.v]));
+    if(!nav.stack.length) nav.stack = [{v:'play'}];
+    if(st.dlg){ UI.skipPop = Date.now() + 1500; history.back(); }   // Fenster ist nach dem Neuladen nicht mehr offen
+    history.replaceState({n:nav.stack.length}, '');
+    if(nav.stack.length !== n) saveNav();
+    return;
+  }
+  history.replaceState({n:1}, ''); saveNav();
+}
 
 /* ---------- Dialoge ---------- */
 const DLG = [];
@@ -1013,14 +1068,17 @@ function dialog(o){
 }
 function closeDialog(after){
   if(!DLG.length){ after && after(); return; }
-  const d = DLG[DLG.length - 1]; d.after = after || null;
+  const d = DLG[DLG.length - 1];
+  if(d.closing) return;               // Doppelklick: nur einmal zurück
+  d.closing = true; d.after = after || null;
   history.back();
-  setTimeout(() => { if(DLG.includes(d)) popDialog(); }, 500);   // Sicherheitsnetz
+  setTimeout(() => { if(DLG.includes(d)){ UI.skipPop = Date.now() + 1500; popDialog(); } }, 500);   // Sicherheitsnetz
 }
 function popDialog(){
   const d = DLG.pop(); drawDialogs();
   d && d.onClose && d.onClose();
   if(d && d.after) d.after();
+  if(cv().v === 'game' && !DLG.length) afterGame();
 }
 function drawDialogs(){
   $('#dlgs').innerHTML = DLG.map((d, k) => {
@@ -1371,7 +1429,8 @@ function addDart(d){
   const s = ST; if(!S.game || !s || s.over || !s.turn || s.turn.done) return;
   lastT().d.push(d); UI.mult = 1; UI.kb = ''; buzz(); commit();
 }
-function addSum(total, nd){ const s = ST; if(!S.game || s.over || !s.turn || s.turn.done) return; const t = lastT(); t.d = []; t.sum = total; t.n = nd; UI.sumBuf = ''; buzz(); commit(); }
+function addSum(total, nd){ const s = ST; if(!S.game || s.over || !s.turn || s.turn.done) return; const t = lastT();
+  if(t.d.length){ toast('Erst die angefangene Aufnahme Pfeil für Pfeil beenden.'); UI.sumBuf = ''; S.settings.input = 'seg'; save('settings'); render(); return; } t.sum = total; t.n = nd; UI.sumBuf = ''; buzz(); commit(); }
 function confirmTurn(){
   const s = ST; if(!S.game || !s || s.over || !s.turn || !s.turn.done) return;
   clearTimeout(UI.pend); lastT().c = true; S.game.t.push({d:[], c:false}); UI.mult = 1; commit();
@@ -1410,7 +1469,7 @@ function showResult(){
 function rematch(){
   const g = S.game; if(!g) return;
   const p = g.p.slice(1).concat(g.p[0]);   // Anwurf wechselt
-  newGame(g.v, g.o, p); render(); toast(pn(0) + ' beginnt');
+  newGame(g.v, g.o, p); render(); toast(pnRaw(0) + ' beginnt');
 }
 function startGame(){
   const su = UI.setup; if(!su || !su.p.length) return;
@@ -1497,8 +1556,10 @@ function submitSum(x){
   if(V.id === 'x01'){
     const p = ST.turn.p, rest = ST.rest[p];
     if(ST.inOk[p] && rest - x === 0){
+      const out = S.game.o.out, ns = [1,2,3].filter(n => out === 's' || checkout(rest, n, out));
+      if(!ns.length){ toast(`${rest} ist mit ${out === 'm' ? 'Master' : 'Double'}-Out nicht checkbar – überworfen.`); addSum(x, 3); return; }
       dialog({title:'Check-out!', body:`<p>Mit wie vielen Pfeilen wurden die letzten ${rest} Punkte geworfen?</p>`, sticky:true,
-        actions:[1,2,3].map(n => ({label:n + ' Pfeil' + (n > 1 ? 'e' : ''), kind:n === 3 ? 'pri' : '', fn:() => addSum(x, n)}))});
+        actions:ns.map(n => ({label:n + ' Pfeil' + (n > 1 ? 'e' : ''), kind:n === 3 ? 'pri' : '', fn:() => addSum(x, n)}))});
       return;
     }
   }
@@ -1552,7 +1613,7 @@ function doImport(){
   let d; try{ d = JSON.parse($('#impTxt').value); }catch(e){ toast('Das ist keine gültige Sicherung.'); return; }
   if(!d || d.app !== KEY || !Array.isArray(d.players)){ toast('Das ist keine Sicherung dieser App.'); return; }
   if((d.schema || 0) > SCHEMA){ toast('Die Sicherung stammt aus einer neueren Version.'); return; }
-  store.set('backup-vor-import', dump());
+  store.set('backup-vor-import-' + new Date().toISOString().replace(/[:.]/g, '-'), dump());
   ['players','settings','game','history','setups'].forEach(k => { if(d[k] !== undefined) store.set(k, d[k]); });
   loadAll(); applyTheme();
   closeDialog(() => { render(); toast('Sicherung geladen'); });
@@ -1625,7 +1686,7 @@ function kbCommit(){
 /* ---------- Start ---------- */
 boot();
 applyPC(); applyTheme();
-history.replaceState({n:1}, '');
+restoreNav();
 render(true);
 </script>
 </body>

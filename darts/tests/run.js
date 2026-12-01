@@ -180,6 +180,61 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FEHLER:', m
     await ctx.close();
   }
 
+  // ---------- 4b. Befunde aus dem Code-Review ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(URL); await page.evaluate(() => localStorage.clear()); await page.reload();
+    // R1: defekte meta-Kennung darf keine Daten löschen
+    await page.evaluate(() => { S.players = [{ id: 'a', name: 'Anna', color: COLORS[0] }]; S.history = [{ id: 'h1', v: 'x01', o: {}, ts: 1, p: ['a'], names: ['Anna'], win: ['a'], stats: [] }]; save(); localStorage.setItem('darts-app:meta', '{kaputt'); });
+    await page.reload();
+    ok(await page.evaluate(() => S.players.length === 1 && S.history.length === 1), 'R1 defekte meta löscht keine Daten');
+    // R7: Cut-Throat-Sieg auch bei Fehlwurf
+    ok(await page.evaluate(() => {
+      const D = (s, m = 1) => ({ s, m }), M = { s: 0, m: 1 };
+      const all = [[D(20,3),D(19,3),D(18,3)],[D(17,3),D(16,3),D(15,3)],[D(25,2),D(25)]];
+      const t = []; all.forEach(a => { t.push({ d: a, c: true }); t.push({ d: [D(20,3),D(20,3),M], c: true }); t.push({ d: [D(19,3),D(19,3),M], c: true }); });
+      t.push({ d: [M], c: false });
+      const s = sim({ v: 'cut', o: { mode: 'cut' }, p: ['a','b','c'], t });
+      return s.over && s.win[0] === 0;
+    }), 'R7 Cut-Throat Sieg ohne Cricket-Treffer');
+    // R4: unmögliches Finish per Summe = überworfen
+    ok(await page.evaluate(() => { const s = sim({ v: 'x01', o: { start: 159, in: 's', out: 'd', legs: 1, sets: 1 }, p: ['a'], t: [{ d: [], sum: 159, n: 3, c: false }] }); return !s.over && s.turn.bust; }), 'R4 159 per Summe ist kein Finish');
+    ok(await page.evaluate(() => checkout(180, 3, 'm') === 'T20 T20 T20' && checkout(171, 3, 'd') === null), 'R12 Master-Out bis 180');
+    // R6: Import mit Schadcode und fehlerhaften Einträgen
+    await page.evaluate(() => {
+      localStorage.setItem('darts-app:players', JSON.stringify([{ id: 'x', name: 'Böse', color: 'red"><img src=x onerror="window.__xss=1">' }, { id: '"><b>', name: 'Y' }]));
+      localStorage.setItem('darts-app:history', JSON.stringify([{ id: 'h', v: 'x01' }, { id: 'h2', v: 'x01', o: { start: '<img src=x onerror="window.__xss=1">' }, p: ['x'] }]));
+      localStorage.setItem('darts-app:setups', JSON.stringify({ x01: { o: {}, p: 5 } }));
+    });
+    await page.reload();
+    await page.click('[data-act="tab"][data-t="players"]'); await page.click('[data-act="tab"][data-t="stats"]');
+    await page.click('[data-act="tab"][data-t="play"]'); await page.click('.tile[data-v="x01"]');
+    ok(await page.evaluate(() => !window.__xss && S.players.length === 1 && S.history.length === 1), 'R5/R6 bereinigte Daten, kein Skript');
+    // R2: Doppelklick auf Schließen geht nur einen Schritt zurück
+    await page.evaluate(() => sessionStorage.clear()); await page.goto(URL);
+    await page.click('[data-act="tab"][data-t="players"]'); await page.click('[data-act="tab"][data-t="more"]');
+    await page.click('[data-act="changelog"]');
+    await page.click('[data-act="dlgClose"]'); await page.evaluate(() => ACT.dlgClose()); await page.waitForTimeout(700);
+    ok(await page.evaluate(() => document.body.dataset.view) === 'more', 'R2 Doppelklick schließt nur das Fenster');
+    // R11: Zurück nach Neuladen
+    await page.reload();
+    ok(await page.evaluate(() => document.body.dataset.view) === 'more', 'R11 Ansicht nach Neuladen wiederhergestellt');
+    await page.goBack(); await page.waitForTimeout(200);
+    ok(await page.evaluate(() => document.body.dataset.view) === 'players', 'R11 Zurück nach Neuladen wirkt sofort');
+    // R3: Migration nutzt Ziele der laufenden Partie
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem('shanghai', JSON.stringify({ players: ['A'], cfg: { rounds: 9, sh: true, bull: false }, G: { t: [1,2,3,4,5,6,7], r: 6, p: 0, darts: [], scores: [[{pts:1},{pts:2},{pts:3},{pts:4},{pts:5},{pts:6}]], over: false } })); });
+    await page.reload();
+    ok(await page.evaluate(() => S.game.o.rounds === 7 && S.setups.shanghai.o.rounds === 9 && sim(S.game).T.length === 7), 'R3 Migration behält 7 Runden');
+    // R13: Summe ersetzt keine geworfenen Pfeile
+    await page.evaluate(() => { S.players = [{ id: 'a', name: 'Anna', color: COLORS[0] }]; save('players'); S.settings.input = 'seg'; newGame('x01', { start: 501, in: 's', out: 'd', legs: 1, sets: 1 }, ['a']); go('game'); });
+    await page.click('[data-act="seg"][data-s="20"]');
+    await page.evaluate(() => { S.settings.input = 'sum'; render(); ACT.sumKey({ x: '5' }); ACT.sumOk(); });
+    ok(await page.evaluate(() => lastT().d.length === 1 && lastT().sum == null), 'R13 Pfeile bleiben erhalten');
+    await ctx.close();
+  }
+
   // ---------- 5. Testmatrix: Layout ----------
   const VP = [['handy-klein', 360, 800, true], ['handy-gross', 390, 844, true], ['handy-quer', 800, 360, true], ['tablet-hoch', 768, 1024, true],
     ['tablet-quer', 1024, 768, true], ['notebook', 1366, 768, false], ['desktop', 1920, 1080, false], ['gross', 2560, 1440, false]];

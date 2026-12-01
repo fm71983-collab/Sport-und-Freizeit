@@ -27,7 +27,9 @@
 - Echtes Vollbild ist nicht überall verfügbar (z. B. iPhone-Safari, eingebettete Ansicht). Dann greift der bildschirmfüllende Ersatz.
 - Die Schriften werden von Google Fonts geladen. Offline wird die Systemschrift verwendet.
 
-**Tests** (`tests/run.js`, Playwright): 217 Prüfungen bestanden. Regeln aller Spiele, Checkouts, Migration aus Version 1, Bedienabläufe, Zurück-Taste, Vollbild, Tastatur am PC, Layout in der Testmatrix 360×800, 390×844, 800×360, 768×1024, 1024×768, 1366×768, 1920×1080, 2560×1440. Kontraste aller Farbpaare ≥ 4,5:1 in Hell und Dunkel.
+**Code-Review** (unabhängiger Prüf-Agent): 13 Befunde, alle behoben und mit Tests abgesichert. Behoben wurde unter anderem: kein Datenverlust bei defekter Speicherkennung, kein doppeltes Zurück bei Doppelklick, gültige Finishes bei der Summeneingabe, bereinigte Importdaten und Schutz vor eingeschleustem HTML. Außerdem stellt die App nach dem Neuladen die Ansicht wieder her, und die Zurück-Taste wirkt danach sofort.
+
+**Tests** (`tests/run.js`, Playwright): 227 Prüfungen bestanden. Regeln aller Spiele, Checkouts, Migration aus Version 1, Bedienabläufe, Zurück-Taste, Vollbild, Tastatur am PC, Layout in der Testmatrix 360×800, 390×844, 800×360, 768×1024, 1024×768, 1366×768, 1920×1080, 2560×1440. Kontraste aller Farbpaare ≥ 4,5:1 in Hell und Dunkel.
 
 ## 1.0.0
 
