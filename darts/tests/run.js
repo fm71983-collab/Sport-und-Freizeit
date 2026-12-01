@@ -235,6 +235,47 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FEHLER:', m
     await ctx.close();
   }
 
+  // ---------- 4c. Eingabe über die Dartscheibe ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto(URL); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.reload();
+    await page.evaluate(() => { S.players = [{ id: 'a', name: 'Anna', color: COLORS[0] }, { id: 'b', name: 'Ben', color: COLORS[1] }]; save('players');
+      newGame('x01', { start: 501, in: 's', out: 'd', legs: 1, sets: 1 }, ['a', 'b']); go('game'); });
+    await page.click('.mini-seg [data-m="board"]');
+    ok(await page.isVisible('svg.dboard'), 'Scheibe sichtbar nach Umschalten');
+    // Bildschirmkoordinaten eines Feldes (Winkel in Grad ab oben im Uhrzeigersinn, Radius)
+    const at = (deg, r) => page.evaluate(([deg, r]) => { const svg = document.querySelector('svg.dboard'), a = deg * Math.PI / 180;
+      const p = new DOMPoint(r * Math.sin(a), -r * Math.cos(a)).matrixTransform(svg.getScreenCTM()); return [p.x, p.y]; }, [deg, r]);
+    const tap = async (deg, r, slide) => { const [x, y] = await at(deg, r); await page.mouse.move(x, y); await page.mouse.down();
+      if (slide) { const [x2, y2] = await at(slide[0], slide[1]); await page.mouse.move(x2, y2, { steps: 4 }); }
+      await page.mouse.up(); };
+    await tap(0, .55);                       // T20
+    await tap(13 * 18, .88);                 // D16
+    let st = await page.evaluate(() => lastT().d.map(lab).join(' '));
+    ok(st === 'T20 D16', 'Scheibe: T20 und D16 erkannt (' + st + ')');
+    // Bubble beim Auflegen, Verrutschen korrigiert das Feld
+    const [x, y] = await at(18, .55); await page.mouse.move(x, y); await page.mouse.down();
+    ok((await page.textContent('.bubble b')).trim() === 'T1', 'Lupe zeigt T1 beim Auflegen');
+    await page.screenshot({ path: SHOT + '/scheibe-lupe-handy.png' });
+    const [x2, y2] = await at(0, .04); await page.mouse.move(x2, y2, { steps: 4 }); await page.mouse.up();
+    st = await page.evaluate(() => lastT().d.map(lab).join(' '));
+    ok(st === 'T20 D16 Bull', 'Verrutschen zum Bullseye zählt Bull (' + st + ')');
+    // Abbrechen neben der Scheibe
+    await page.evaluate(() => confirmTurn());
+    const [x3, y3] = await at(90, .5); await page.mouse.move(x3, y3); await page.mouse.down();
+    const box = await page.locator('.bwrap').boundingBox(); await page.mouse.move(box.x + 2, box.y + 2, { steps: 3 }); await page.mouse.up();
+    ok(await page.evaluate(() => lastT().d.length === 0), 'Loslassen neben der Scheibe bricht ab');
+    // Hervorhebung: Cricket offene Felder, Shanghai-Ziel
+    await page.evaluate(() => { newGame('shanghai', { rounds: 7, sh: true, bull: false }, ['a', 'b']); render(); });
+    ok(await page.evaluate(() => document.querySelectorAll('.b-hl').length === 4), 'Shanghai: Ziel 1 hervorgehoben');
+    await tap(18, .3);   // Single 1
+    ok(await page.evaluate(() => ST.turn.pts === 1), 'Shanghai über Scheibe zählt');
+    await page.screenshot({ path: SHOT + '/scheibe-handy-shanghai.png' });
+    await ctx.close();
+  }
+
   // ---------- 5. Testmatrix: Layout ----------
   const VP = [['handy-klein', 360, 800, true], ['handy-gross', 390, 844, true], ['handy-quer', 800, 360, true], ['tablet-hoch', 768, 1024, true],
     ['tablet-quer', 1024, 768, true], ['notebook', 1366, 768, false], ['desktop', 1920, 1080, false], ['gross', 2560, 1440, false]];
@@ -288,7 +329,12 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FEHLER:', m
     await page.evaluate(() => { S.settings.input = 'sum'; save('settings'); });
     await setupGame(page, 'x01', { start: 501, in: 's', out: 'd', legs: 1, sets: 1 }, 2);
     await check('X01 Summe'); await page.screenshot({ path: `${SHOT}/${name}-6-summe.png` });
-    await page.evaluate(() => { S.settings.input = 'seg'; save('settings'); go('more'); });
+    await page.evaluate(() => { S.settings.input = 'seg'; S.settings.board = true; save('settings'); });
+    await setupGame(page, 'cricket', { mode: 'std' }, 3);
+    await check('Cricket Scheibe'); await page.screenshot({ path: `${SHOT}/${name}-6b-scheibe.png` });
+    const br = await page.evaluate(() => { const b = document.querySelector('svg.dboard').getBoundingClientRect(); return Math.min(b.width, b.height); });
+    ok(br >= 240, `${name}: Scheibe groß genug (${Math.round(br)} px)`);
+    await page.evaluate(() => { S.settings.board = false; save('settings'); go('more'); });
     await check('Mehr'); await page.screenshot({ path: `${SHOT}/${name}-7-mehr.png` });
     await page.click('[data-act="rules"][data-v="x01"]');
     await page.screenshot({ path: `${SHOT}/${name}-8-dialog.png` });

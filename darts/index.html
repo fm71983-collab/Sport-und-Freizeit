@@ -285,6 +285,22 @@ td.sh{color:var(--gold);font-weight:700}
 .quick .k{min-height:40px;font-size:16px;background:var(--surface-3)}
 .k.ok{background:var(--double);color:var(--on-double)}
 
+.pad-board{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.bwrap{position:relative;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.dboard{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.dboard .bd-bg{fill:#0B0D0C}
+.dboard .bd-d{fill:#1E2321}.dboard .bd-l{fill:#E6DBBD}.dboard .bd-r{fill:#D63C42}.dboard .bd-g{fill:#2A9457}
+.dboard .b-wire circle{fill:none;stroke:#9AA39E;stroke-width:.006;opacity:.7}
+.dboard text{fill:#F3F6F4;font:700 .11px var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.dboard text.b-hlt{fill:#F2C14E}
+.dboard .b-hl{fill:none;stroke:#F2C14E;stroke-width:.022;stroke-linejoin:round;pointer-events:none}
+.dboard .b-hov{fill:rgba(255,255,255,.45);stroke:#fff;stroke-width:.02;pointer-events:none}
+.bubble{position:absolute;transform:translate(-50%,-100%);z-index:3;pointer-events:none;background:var(--surface-3);border:2px solid var(--border);border-radius:14px;padding:6px 16px;text-align:center;box-shadow:var(--shadow);min-width:96px}
+.bubble b{display:block;font-family:var(--font-num);font-size:34px;font-weight:400;line-height:1}
+.bubble small{display:block;font-size:13px;color:var(--muted)}
+.bubble.m2{border-color:var(--double)}.bubble.m3{border-color:var(--triple)}
+.bside{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.bside .k{min-height:52px}
 .kbd-hint{display:none;font-size:13px;color:var(--muted);text-align:center;margin-top:6px}
 
 /* Aufnahme bestätigen */
@@ -348,6 +364,15 @@ textarea{width:100%;min-height:160px;border-radius:12px;border:1px solid var(--b
   .big{font-size:clamp(48px,15vh,84px)}
   .act{padding:8px 12px}
   .act-who{font-size:17px}
+}
+@media (orientation:portrait){
+  .g-pad.has-board{height:clamp(300px,54dvh,640px)}
+}
+/* Scheibe: Tasten daneben nur, wenn das Eingabefeld deutlich breiter als hoch ist */
+.g-pad.has-board{container-type:size}
+@container (min-aspect-ratio: 5/4){
+  .pad-board{grid-template-columns:minmax(0,1fr) minmax(88px,120px);grid-template-rows:minmax(0,1fr)}
+  .bside{grid-template-columns:1fr;grid-template-rows:2fr 1fr}
 }
 @media (orientation:landscape) and (min-width:560px){
   .game{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"active pad" "board pad"}
@@ -414,10 +439,16 @@ html:not(.pc) .pc-only{display:none!important}
 /* =====================================================================
    Darts – Dart-Zähler für Handy und Tablet
    ===================================================================== */
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const SCHEMA = 1;                 // Version des Datenmodells
 const KEY = 'darts-app';          // Speicherkennung (nicht ändern)
 const CHANGES = [
+  {v:'2.1.0', d:'01.12.2026', items:[
+    'Neue Eingabeart „Scheibe“: Treffer direkt auf einer grafischen Dartscheibe antippen – in allen Spielen',
+    'Beim Antippen zeigt eine Lupe das Feld (z. B. „T20 · 60 Punkte“); gezählt wird erst beim Loslassen, Verrutschen ist korrigierbar',
+    'Die Scheibe hebt hervor, worauf es ankommt: Zielzahl, offene Cricket-Felder oder den nächsten Checkout-Pfeil',
+    'Umschalten im Spiel („Tasten | Scheibe“ bzw. „Pfeile | Summe | Scheibe“) oder dauerhaft unter Mehr → Einstellungen'
+  ]},
   {v:'2.0.0', d:'01.12.2026', items:[
     'Neu gestaltet für Handy und Tablet (hoch und quer), helles und dunkles Design',
     'Neue Spiele: X01 (301 bis 1001, Double- und Master-In/-Out, Legs und Sets), Cricket, Cut-Throat, Around the Clock, Count-Up',
@@ -485,7 +516,7 @@ const MK = [
    ===================================================================== */
 const S = {
   players: [],
-  settings: {theme:'dark', vibrate:true, autoNext:true, input:'seg'},
+  settings: {theme:'dark', vibrate:true, autoNext:true, input:'seg', board:false},
   game: null,
   history: [],
   setups: {}
@@ -533,7 +564,7 @@ function loadAll(){
   if(s && typeof s === 'object'){
     if(['dark','light','auto'].includes(s.theme)) S.settings.theme = s.theme;
     if(['seg','sum'].includes(s.input)) S.settings.input = s.input;
-    ['vibrate','autoNext'].forEach(k => { if(typeof s[k] === 'boolean') S.settings[k] = s[k]; });
+    ['vibrate','autoNext','board'].forEach(k => { if(typeof s[k] === 'boolean') S.settings[k] = s[k]; });
   }
   const h = store.get('history');
   S.history = (Array.isArray(h) ? h : []).filter(x => x && typeof x.id === 'string' && VAR[x.v] && Array.isArray(x.p) && x.p.every(okId))
@@ -753,8 +784,11 @@ function checkout(rest, left, out){
       for(const f of fins) if(vb + val(f) === rest){ const c = setCost(a) + setCost(b) + finCost(f, out); if(c < bc){ bc = c; best = [a, b, f]; } }
     }
   }
+  CORT[k] = best;
   return COC[k] = best ? best.map(lab).join(' ') : null;
 }
+const CORT = {};
+function coRoute(rest, left, out){ const k = out + left + ':' + rest; checkout(rest, left, out); return CORT[k] || null; }
 
 /* ---------- Cricket ---------- */
 VAR.cricket = {
@@ -1192,7 +1226,8 @@ function ribbon(){
   if(v.v === 'game' && S.game){ const V = VAR[S.game.v], s = ST || sim(S.game), pend = s.turn && s.turn.done && !s.over;
     return `<div class="rinfo"><b>${esc(V.title(S.game.o))}</b><small>${S.game.p.length} Spieler</small></div>` +
       rg('Aufnahme', rb('undo','Rückgängig','undo',{attr:canUndo() ? '' : 'disabled'}) + rb('next','Weiter','next',{cls:'pri', attr:pend ? '' : 'disabled'}) + rb('x','Daneben','miss',{attr:pend || s.over ? 'disabled' : ''})) +
-      (V.canSum ? rg('Eingabe', rb('grid','Pfeile','inputMode',{cls:S.settings.input !== 'sum' ? 'on' : '', attr:'data-m="seg"'}) + rb('hash','Summe','inputMode',{cls:S.settings.input === 'sum' ? 'on' : '', attr:'data-m="sum"'})) : '') +
+      rg('Eingabe', (V.canSum ? rb('grid','Pfeile','inputMode',{cls:inputType(V) === 'seg' ? 'on' : '', attr:'data-m="seg"'}) + rb('hash','Summe','inputMode',{cls:inputType(V) === 'sum' ? 'on' : '', attr:'data-m="sum"'})
+        : rb('grid','Tasten','inputMode',{cls:inputType(V) !== 'board' ? 'on' : '', attr:'data-m="keys"'})) + rb('target','Scheibe','inputMode',{cls:inputType(V) === 'board' ? 'on' : '', attr:'data-m="board"'})) +
       rg('Spiel', rb('info','Regeln','rules',{attr:`data-v="${V.id}"`}) + (s.over ? rb('trophy','Ergebnis','showResult') : '') + rb('restart','Neu starten','restart') + rb('flag','Beenden','quit',{cls:'danger'})) +
       rg('Navigation', rb('home','Übersicht','back'));
   }
@@ -1273,7 +1308,11 @@ VIEWS.game = () => {
     const a = V.active(s);
     const slots = T && T.sum != null ? `<div class="slot f wide num">${T.sum}</div>` :
       [0,1,2].map(i => { const d = T && T.d[i]; return d ? `<div class="slot f m${d.s ? d.m : 1}">${lab(d)}</div>` : `<div class="slot">${i + 1}</div>`; }).join('');
-    const tog = V.canSum ? `<span class="mini-seg" role="group" aria-label="Eingabeart"><button data-act="inputMode" data-m="seg" aria-pressed="${S.settings.input !== 'sum'}">Pfeile</button><button data-act="inputMode" data-m="sum" aria-pressed="${S.settings.input === 'sum'}">Summe</button></span>` : '';
+    const im = inputType(V);
+    const tog = `<span class="mini-seg" role="group" aria-label="Eingabeart">` + (V.canSum
+      ? `<button data-act="inputMode" data-m="seg" aria-pressed="${im === 'seg'}">Pfeile</button><button data-act="inputMode" data-m="sum" aria-pressed="${im === 'sum'}">Summe</button>`
+      : `<button data-act="inputMode" data-m="keys" aria-pressed="${im !== 'board'}">Tasten</button>`) +
+      `<button data-act="inputMode" data-m="board" aria-pressed="${im === 'board'}">Scheibe</button></span>`;
     act = `<div class="act" style="--c:${pc(p)}">
       <div class="act-who"><span class="dot" style="--c:${pc(p)}"></span><span>${pn(p)}</span></div><div class="act-meta">${a.meta || ''}</div>
       <div class="act-main"><div><div class="big-l">${a.lbl}</div><div class="big num" aria-live="polite">${a.big}</div></div><div class="slots" aria-label="Pfeile dieser Aufnahme">${slots}</div></div>
@@ -1281,10 +1320,12 @@ VIEWS.game = () => {
   }
   return `<div class="game"><section class="g-active" aria-label="Am Wurf">${act}</section>
     <section class="g-board" aria-label="Spielstand">${V.board(s)}</section>
-    <section class="g-pad" aria-label="Eingabe">${padHtml(V, s)}<div class="kbd-hint">${kbdHint(V)}</div></section></div>`;
+    <section class="g-pad ${inputType(V) === 'board' && !s.over ? 'has-board' : ''}" aria-label="Eingabe">${padHtml(V, s)}<div class="kbd-hint">${kbdHint(V)}</div></section></div>`;
 };
+/* Eingabeart: Dartscheibe gilt für alle Spiele, sonst die des Spiels */
+const inputType = V => S.settings.board ? 'board' : V.input();
 function kbdHint(V){
-  const t = V.input();
+  const t = inputType(V);
   if(t === 'tgt') return 'Tastatur: 1 Single · 2 Double · 3 Triple · 0 Daneben · ⌫ Rückgängig · Enter Weiter';
   if(t === 'sum') return 'Tastatur: Summe tippen · Enter bestätigen · ⌫ löschen/rückgängig';
   return 'Tastatur: D / T für Double/Triple, dann Zahl (25 = Bull) · 0 Daneben · ⌫ Rückgängig · Enter Weiter' + (UI.kb ? ` · Eingabe: <b>${UI.mult === 3 ? 'T' : UI.mult === 2 ? 'D' : ''}${UI.kb}</b>` : '');
@@ -1295,8 +1336,9 @@ function padHtml(V, s){
     <div class="row"><button class="btn" data-act="undo">${ic('undo')}Korrigieren</button><button class="btn" data-act="back">${ic('home')}Übersicht</button></div></div>`;
   const T = s.turn;
   let pad = '';
-  const type = V.input();
-  if(type === 'seg'){
+  const type = inputType(V);
+  if(type === 'board') pad = boardPad(V, s);
+  else if(type === 'seg'){
     const m = UI.mult, pre = m === 3 ? 'T' : m === 2 ? 'D' : '';
     pad = `<div class="pad pad-seg m${m}">` + Array.from({length:20}, (_, i) => `<button class="k n" data-act="seg" data-s="${i + 1}">${pre}${i + 1}</button>`).join('') +
       `<button class="k mod dbl ${m === 2 ? 'on' : ''}" data-act="mult" data-m="2" aria-pressed="${m === 2}">Double</button>
@@ -1336,6 +1378,92 @@ function padHtml(V, s){
   }
   return pad;
 }
+/* ---------- Grafische Dartscheibe ---------- */
+const BORD = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+// Radien (1 = Außenkante Double). Double- und Triple-Ring sind bewusst breiter als in echt, damit sie mit dem Finger treffbar sind.
+const RG = {be:.075, b:.16, ti:.47, to:.63, di:.8, do:.96, lab:1.14};
+const BPATH = (() => {
+  const pt = (r, a) => `${(r * Math.sin(a)).toFixed(4)} ${(-r * Math.cos(a)).toFixed(4)}`;
+  const sect = (r1, r2, a1, a2) => `M${pt(r1, a1)}L${pt(r2, a1)}A${r2} ${r2} 0 0 1 ${pt(r2, a2)}L${pt(r1, a2)}A${r1} ${r1} 0 0 0 ${pt(r1, a1)}Z`;
+  const P = {}, rad = Math.PI / 180;
+  BORD.forEach((n, i) => {
+    const a1 = (i * 18 - 9) * rad, a2 = (i * 18 + 9) * rad;
+    P[n + '-si'] = {d:sect(RG.b, RG.ti, a1, a2), s:n, m:1, c:i % 2 ? 'bd-l' : 'bd-d'};
+    P[n + '-t']  = {d:sect(RG.ti, RG.to, a1, a2), s:n, m:3, c:i % 2 ? 'bd-g' : 'bd-r'};
+    P[n + '-so'] = {d:sect(RG.to, RG.di, a1, a2), s:n, m:1, c:i % 2 ? 'bd-l' : 'bd-d'};
+    P[n + '-d']  = {d:sect(RG.di, RG.do, a1, a2), s:n, m:2, c:i % 2 ? 'bd-g' : 'bd-r'};
+  });
+  const circ = r => `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;
+  P['25-b'] = {d:circ(RG.b), s:25, m:1, c:'bd-g'};
+  P['25-be'] = {d:circ(RG.be), s:25, m:2, c:'bd-r'};
+  return P;
+})();
+function boardHit(svg, x, y){
+  const m = svg.getScreenCTM(); if(!m) return null;
+  const q = new DOMPoint(x, y).matrixTransform(m.inverse());
+  const r = Math.hypot(q.x, q.y);
+  if(r > RG.lab) return null;                         // neben der Grafik: abbrechen
+  if(r > RG.do) return {d:{s:0, m:1}, k:null};        // Zahlenring: daneben
+  if(r <= RG.be) return {d:{s:25, m:2}, k:'25-be'};
+  if(r <= RG.b) return {d:{s:25, m:1}, k:'25-b'};
+  const a = ((Math.atan2(q.x, -q.y) * 180 / Math.PI) + 369) % 360, n = BORD[Math.floor(a / 18) % 20];
+  if(r <= RG.ti) return {d:{s:n, m:1}, k:n + '-si'};
+  if(r <= RG.to) return {d:{s:n, m:3}, k:n + '-t'};
+  if(r <= RG.di) return {d:{s:n, m:1}, k:n + '-so'};
+  return {d:{s:n, m:2}, k:n + '-d'};
+}
+/* Felder, die im aktuellen Spielzug sinnvoll sind (werden auf der Scheibe hervorgehoben) */
+function boardHL(V, s){
+  const T = s.turn; if(!T || T.done) return [];
+  if(V.id === 'x01'){ const p = T.p; if(!s.inOk[p] || s.o.out === 's') return []; const r = coRoute(s.rest[p], 3 - T.d.length, s.o.out); return r ? [r[0]] : []; }
+  if(V.id === 'shanghai') return [{s:V.target(s)}];
+  if(V.id === 'atc'){ const t = V.target(s); if(t === undefined) return []; return [{s:t, m:s.o.mode === 'double' ? 2 : s.o.mode === 'triple' && t !== 25 ? 3 : null}]; }
+  if(V.id === 'cricket' || V.id === 'cut') return FIELDS.filter((f, i) => !V.dead(s, i)).map(f => ({s:f}));
+  return [];
+}
+function boardPad(V, s){
+  const hl = boardHL(V, s), lastD = (s.turn && s.turn.d) || [];
+  const isHL = z => hl.some(h => h.s === z.s && (h.m == null || h.m === z.m));
+  let segs = '', over = '';
+  for(const k in BPATH){ const z = BPATH[k]; segs += `<path class="${z.c}" d="${z.d}"/>`; if(isHL(z)) over += `<path class="b-hl" d="${z.d}"/>`; }
+  const nums = BORD.map((n, i) => { const a = i * 18 * Math.PI / 180, r = (RG.do + RG.lab) / 2; return `<text x="${(r * Math.sin(a)).toFixed(3)}" y="${(-r * Math.cos(a)).toFixed(3)}" class="${hl.some(h => h.s === n) ? 'b-hlt' : ''}">${n}</text>`; }).join('');
+  return `<div class="pad pad-board"><div class="bwrap">
+    <svg class="dboard" viewBox="-1.16 -1.16 2.32 2.32" role="img" aria-label="Dartscheibe: Finger auf das getroffene Feld legen und loslassen">
+      <circle r="${RG.lab}" class="bd-bg"/>${segs}<g class="b-wire"><circle r="${RG.do}"/><circle r="${RG.di}"/><circle r="${RG.to}"/><circle r="${RG.ti}"/><circle r="${RG.b}"/></g>${over}${nums}<path id="bhov" class="b-hov" d=""/></svg>
+    <div class="bubble" hidden></div></div>
+    <div class="bside"><button class="k miss" data-act="miss">Daneben</button>
+    <button class="k undo" data-act="undo" aria-label="Rückgängig" ${canUndo() ? '' : 'disabled'}>${ic('undo')}</button></div></div>`;
+}
+/* Antippen: Feld wird beim Auflegen angezeigt und erst beim Loslassen gezählt */
+(function(){
+  let act = null;
+  const show = (svg, e) => {
+    const h = boardHit(svg, e.clientX, e.clientY), wrap = svg.parentNode, b = wrap.querySelector('.bubble'), hov = svg.querySelector('#bhov');
+    act.hit = h;
+    hov.setAttribute('d', h && h.k ? BPATH[h.k].d : '');
+    const rc = wrap.getBoundingClientRect();
+    b.hidden = false;
+    b.innerHTML = !h ? '<b>Abbrechen</b><small>Finger zurück auf die Scheibe</small>' : !h.d.s ? '<b>Daneben</b><small>0 Punkte</small>' : `<b>${lab(h.d)}</b><small>${val(h.d)} Punkte</small>`;
+    b.className = 'bubble ' + (h && h.d.s ? 'm' + h.d.m : '');
+    const bx = Math.min(Math.max(e.clientX - rc.left, 60), rc.width - 60), by = e.clientY - rc.top - (e.pointerType === 'mouse' ? 56 : 92);
+    b.style.left = bx + 'px'; b.style.top = Math.max(by, 4) + 'px';
+  };
+  const end = (commit) => {
+    if(!act) return; const a = act; act = null;
+    const svg = a.svg, b = svg.parentNode.querySelector('.bubble'); if(b) b.hidden = true;
+    const hov = svg.querySelector('#bhov'); hov && hov.setAttribute('d', '');
+    if(commit && a.hit) addDart(a.hit.d);
+  };
+  document.addEventListener('pointerdown', e => {
+    const svg = e.target.closest && e.target.closest('svg.dboard'); if(!svg || !ST || !ST.turn || ST.turn.done || ST.over) return;
+    e.preventDefault(); act = {svg, id:e.pointerId};
+    try{ svg.setPointerCapture(e.pointerId); }catch(x){}
+    show(svg, e);
+  });
+  document.addEventListener('pointermove', e => { if(act && e.pointerId === act.id) show(act.svg, e); });
+  document.addEventListener('pointerup', e => { if(act && e.pointerId === act.id) end(true); });
+  document.addEventListener('pointercancel', e => { if(act && e.pointerId === act.id) end(false); });
+})();
 function nextName(){
   const g = S.game, t = JSON.parse(JSON.stringify(g));
   t.t[t.t.length - 1].c = true; t.t.push({d:[], c:false});
@@ -1390,6 +1518,7 @@ VIEWS.more = () => {
       <div class="opt"><span class="opt-l" id="l-inp">Eingabe bei X01 und Count-Up</span><div class="seg" role="group" aria-labelledby="l-inp">
         <button data-act="inputMode" data-m="seg" aria-pressed="${st.input !== 'sum'}">Pfeil für Pfeil</button><button data-act="inputMode" data-m="sum" aria-pressed="${st.input === 'sum'}">Summe je Aufnahme</button></div>
         <p class="hint">Pfeil für Pfeil liefert genauere Statistik und Checkout-Hilfe. Im Spiel jederzeit umschaltbar.</p></div>
+      <div class="opt">${tg('board', 'Dartscheibe als Eingabe', 'Treffer direkt auf einer Scheibe antippen – in allen Spielen. Finger auflegen, Feld prüfen, loslassen.')}</div>
       <div class="opt">${tg('autoNext', 'Automatisch weiter', 'Nach 3 Pfeilen kurz anzeigen und dann zum nächsten Spieler')}</div>
       <div class="opt">${tg('vibrate', 'Vibration', 'Kurzes Feedback bei jedem Tipp (wenn das Gerät es kann)')}</div>
     </section>
@@ -1520,7 +1649,9 @@ const ACT = {
   sumOk:() => submitSum(+(UI.sumBuf || 0)),
   inputMode:d => {
     if(S.game && cv().v === 'game' && d.m === 'sum' && lastT().d.length && !(ST && ST.turn && ST.turn.done)){ toast('Erst die angefangene Aufnahme Pfeil für Pfeil beenden.'); return; }
-    S.settings.input = d.m === 'sum' ? 'sum' : 'seg'; UI.sumBuf = ''; save('settings'); render(); },
+    if(d.m === 'board') S.settings.board = true;
+    else { S.settings.board = false; if(d.m === 'seg' || d.m === 'sum') S.settings.input = d.m; }
+    UI.sumBuf = ''; UI.mult = 1; save('settings'); render(); },
   gameMenu:() => { const V = VAR[S.game.v], s = ST;
     dialog({title:'Spiel', body:`<div class="list menu-list">
       <button class="li link" data-act="menuDo" data-x="rules">${ic('info')}<span class="grow"><b>Regeln</b></span></button>
@@ -1648,7 +1779,7 @@ document.addEventListener('keydown', e => {
   gameKey(e);
 });
 function gameKey(e){
-  const V = VAR[S.game.v], s = ST, k = e.key, type = V.input();
+  const V = VAR[S.game.v], s = ST, k = e.key, type = inputType(V);
   if(!s) return;
   if(k === 'Backspace'){
     e.preventDefault();

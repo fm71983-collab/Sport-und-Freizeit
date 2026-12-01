@@ -1,6 +1,6 @@
 # Konzept: Darts-App 2.0
 
-**Stand:** 01.12.2026 · **Status:** Freigegeben am 01.12.2026 (bisherige Artefakt-Adresse wird überschrieben, Speicherung nur auf dem Gerät, JSON-Export vorbereitet, Schwerpunkt auf einfacher Bedienung). Stufe 1 umgesetzt als Version 2.0.0.
+**Stand:** 01.12.2026 · **Status:** Freigegeben am 01.12.2026 (bisherige Artefakt-Adresse wird überschrieben, Speicherung nur auf dem Gerät, JSON-Export vorbereitet, Schwerpunkt auf einfacher Bedienung). Stufe 1 umgesetzt als Version 2.0.0, die Dartscheiben-Eingabe (aus Stufe 2 vorgezogen) als 2.1.0. Die weiteren Stufen werden 2.2.0 und 2.3.0.
 **Ausgangslage:** Shanghai-Zähler, veröffentlicht als Version `1794866150-5dc3` (gilt künftig als **1.0.0**)
 **Ziel:** Ein Dart-Zähler für Handy und Tablet mit allen gängigen Darts-Varianten, überarbeiteter Oberfläche und den Projektregeln (`CLAUDE.md`, `docs/ENTWICKLUNGSSTANDARD.md` 1.1).
 

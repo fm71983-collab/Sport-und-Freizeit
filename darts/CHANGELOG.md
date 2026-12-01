@@ -1,5 +1,19 @@
 # Änderungen – Darts-App
 
+## 2.1.0 – 01.12.2026
+
+**Neu**
+- Eingabeart **Scheibe**: Treffer direkt auf einer grafischen Dartscheibe antippen, in allen Spielen.
+- Double- und Triple-Ring sind breiter als auf einer echten Scheibe, damit sie mit dem Finger treffbar sind.
+- Beim Auflegen zeigt eine Lupe das Feld an (z. B. „T20 · 60 Punkte“) und das Segment leuchtet auf. Gezählt wird erst beim Loslassen. Wer verrutscht, schiebt den Finger aufs richtige Feld. Loslassen neben der Scheibe bricht ab, der Zahlenring zählt als „Daneben“.
+- Hervorhebung auf der Scheibe: die Zielzahl (Shanghai, Around the Clock), die offenen Cricket-Felder oder der nächste Checkout-Pfeil (X01).
+- Umschalten im Spiel („Tasten | Scheibe“ bzw. „Pfeile | Summe | Scheibe“), im PC-Menüband oder dauerhaft unter Mehr → Einstellungen.
+- Die Aufteilung richtet sich nach dem verfügbaren Platz: Daneben und Rückgängig stehen unter oder neben der Scheibe.
+
+**Daten:** Neue Einstellung `board` (Standard: aus). Das Datenmodell ist unverändert (Schema 1), es ist keine Migration nötig.
+
+**Tests:** 266 Prüfungen bestanden, darunter Treffererkennung T20/D16/Bull, Lupe, Verrutschen, Abbrechen, Hervorhebung und Mindestgröße der Scheibe (≥ 240 px) in der ganzen Testmatrix.
+
 ## 2.0.0 – 01.12.2026 (Stufe 1 des Konzepts)
 
 **Neu**

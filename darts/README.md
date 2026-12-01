@@ -2,7 +2,7 @@
 
 Dart-Zähler für Handy und Tablet als Claude-Artefakt: https://claude.ai/artifact/9MKQkMXdnpRuEjmFQF1kvv
 
-**Version 2.0.0** (Stufe 1 von 3 laut [`docs/KONZEPT.md`](docs/KONZEPT.md)) · Änderungen: [`CHANGELOG.md`](CHANGELOG.md)
+**Version 2.1.0** (Stufe 1 von 3 plus Dartscheiben-Eingabe laut [`docs/KONZEPT.md`](docs/KONZEPT.md)) · Änderungen: [`CHANGELOG.md`](CHANGELOG.md)
 
 Spiele: X01, Cricket, Cut-Throat, Shanghai, Around the Clock, Count-Up. Party-Spiele (Stufe 2) und Trainingsmodi (Stufe 3) folgen.
 
