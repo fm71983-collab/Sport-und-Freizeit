@@ -14,6 +14,7 @@ Herkunft: Export aus `fm71983-collab/claude-verbrauch`, Branch `ccr-3bbca5d6-a27
 - `docs/LIESMICH-Entscheidungen.md` – Entscheidungen und Verlauf der bisherigen Sitzung.
 - `docs/herkunft-git/` – Commit-Nachrichten, Dateiänderungen und Patches aus dem Ursprungs-Repository.
 - `docs/SHA256SUMS-export.txt` – Prüfsummen des Exportpakets.
+- `android/` – Android-App (WebView-Hülle) mit eigener Claude-Anbindung über API-Schlüssel und direkter Coros-Anmeldung, siehe `android/README.md`.
 - `tests/` – Mock der Claude-Laufzeit (`mock.js`), Playwright-Testskripte (`run.js`, `run2.js`), Screenshots PC/Handy, Beispiel-Prompts.
 
 ## Veröffentlichen

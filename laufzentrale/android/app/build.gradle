@@ -1,0 +1,77 @@
+plugins { id "com.android.application" }
+
+// Anwendungsidentität: Paketkennung und Signaturschlüssel bleiben für alle Folgeversionen gleich.
+// versionCode steigt mit jeder ausgelieferten APK.
+def appVersionCode = 1
+def appVersionName = "1.0.0"
+
+def ksProps = new Properties()
+def ksFile = rootProject.file("keystore.properties")
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+
+android {
+    namespace "de.fm71983.laufzentrale"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "de.fm71983.laufzentrale"
+        minSdk 26
+        targetSdk 35
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile rootProject.file(ksProps["storeFile"])
+                storePassword ksProps["storePassword"]
+                keyAlias ksProps["keyAlias"]
+                keyPassword ksProps["keyPassword"]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main { assets.srcDirs += layout.buildDirectory.dir("generated/webassets").get().asFile }
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+}
+
+// Die Web-App kommt unverändert aus laufzentrale/ (index.html + runpotential/).
+// Vor dem Bau wird sie mit dem HTML-Gerüst und der Claude-Brücke (bridge.js) in die Assets gelegt.
+def webOut = layout.buildDirectory.dir("generated/webassets/web")
+tasks.register("prepareWeb") {
+    def src = rootProject.file("../index.html")
+    def rp = rootProject.file("../runpotential/index.html")
+    def bridge = file("src/web/bridge.js")
+    inputs.files(src, rp, bridge)
+    inputs.property("versionName", appVersionName)
+    outputs.dir(webOut)
+    doLast {
+        def dir = webOut.get().asFile
+        dir.deleteDir(); new File(dir, "runpotential").mkdirs()
+        def head = "<!DOCTYPE html>\n<html lang=\"de\"><head><meta charset=\"utf-8\">\n" +
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n" +
+            "<script>window.LZ_APP_VERSION=\"${appVersionName}\";</script>\n<script src=\"bridge.js\"></script>\n"
+        new File(dir, "index.html").setText(head + src.getText("UTF-8") + "\n</html>\n", "UTF-8")
+        new File(dir, "runpotential/index.html").setText(rp.getText("UTF-8"), "UTF-8")
+        new File(dir, "bridge.js").setText(bridge.getText("UTF-8"), "UTF-8")
+    }
+}
+tasks.named("preBuild") { dependsOn "prepareWeb" }
