@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
                 fullView = view; fullCallback = callback;
                 root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 web.setVisibility(View.GONE);
-                setImmersive(true);
+                setLzImmersive(true);
             }
 
             @Override
@@ -125,13 +125,13 @@ public class MainActivity extends Activity {
         root.removeView(fullView);
         fullView = null;
         web.setVisibility(View.VISIBLE);
-        setImmersive(false);
+        setLzImmersive(false);
         if (fullCallback != null) fullCallback.onCustomViewHidden();
         fullCallback = null;
     }
 
     @SuppressWarnings("deprecation")
-    private void setImmersive(boolean on) {
+    private void setLzImmersive(boolean on) {
         View d = getWindow().getDecorView();
         d.setSystemUiVisibility(on
                 ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
