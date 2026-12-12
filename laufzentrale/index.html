@@ -1068,6 +1068,43 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
   .wk-sum .kpi .k-s{display:none}
   .weekhint{display:none}
 }
+
+/* Rennkarten kompakt (v43) */
+.races{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+.race{gap:10px}
+.race .rtop h2{line-height:1.15}
+.race .count .bignum{font-size:34px}
+.race .r-shoe b{color:var(--ink);font-weight:600}
+.in-note{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;flex:1 1 160px;min-width:0}
+.in-note.open{-webkit-line-clamp:unset;display:block}
+.race-body{gap:14px}
+.race .gauge{width:112px}
+.race .gauge .bignum{font-size:24px;margin-top:-32px}
+.race .kv{gap:2px 12px}
+.race .corr{height:34px}
+.rr,:root[data-skin="pro"] .rr{padding:8px 12px}
+.rr .rr-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.rr .rr-h b{font-size:17px}
+.rr .rr-h .meter,:root[data-skin="pro"] .rr .rr-h .meter{height:5px;margin:0}
+.rr > .small{margin-top:3px;font-size:12px;line-height:1.35}
+.race .goalrow{gap:6px}
+.race .goalrow input{width:104px}
+.race .ractions{padding-top:6px}
+.race .ractions .btn{white-space:nowrap}
+@media (max-width:640px){
+  .race .ractions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .race .ractions::-webkit-scrollbar{display:none}
+  .race .ractions .btn{flex:none}
+  .race{gap:8px}
+  .race .count .bignum{font-size:30px}
+  .race-body{grid-template-columns:auto minmax(0,1fr)!important;justify-items:stretch!important;gap:10px}
+  .race .gauge{width:92px}
+  .race .gauge .bignum{font-size:20px;margin-top:-27px}
+  .race .gauge small{font-size:10px}
+  .race .kv{font-size:13px}
+  .rr > .small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .race .goalrow .btn{padding-left:12px;padding-right:12px}
+}
 </style>
 
 <!-- Startsequenz (4 s) -->
@@ -3152,9 +3189,9 @@ function renderRaces() {
     const hist = Object.values(S.forecasts).filter(x => x.race === r.id && x.pred).sort((a, b) => a.date.localeCompare(b.date));
     const histHtml = hist.length >= 2 ? `<div><div class="eyebrow" style="margin-bottom:2px">Prognoseverlauf</div>${spark(hist.map(h => h.pred).concat(f ? [f.pred] : []).map(v => -v), "var(--accent-2)", "fh" + r.id.replace(/[^a-z0-9]/gi, ""))}<div class="small muted">${dShort(hist[0].date)} ${fmtT(hist[0].pred, long)} → heute ${f ? fmtT(f.pred, long) : "–"}</div></div>` : "";
     return `<article class="panel race${r.priority === "A" && !r.optional ? " prioA" : ""}${r.optional ? " opt" : ""}">
-      <div class="rtop"><div><div class="eyebrow">${dLong(r.date)}${r.priority ? ` · Prio ${esc(r.priority)}` : ""}${r.optional ? ` <span class="pill neutral" title="Noch nicht sicher: Prognosen laufen weiter, der Plan wird nicht darauf ausgerichtet">optional</span>` : ""}</div><h2>${esc(r.name)}</h2><div class="small muted">${nf(r.dist, r.dist % 1 ? 1 : 0)} km${r.terrain === "trail" ? " · Trail" : ""}${r.courseNote ? " · " + esc(r.courseNote) : ""}${r.note ? " · " + esc(r.note) : ""}</div></div>
+      <div class="rtop"><div><div class="eyebrow">${dLong(r.date)}${r.priority ? ` · Prio ${esc(r.priority)}` : ""}${r.optional ? ` <span class="pill neutral" title="Noch nicht sicher: Prognosen laufen weiter, der Plan wird nicht darauf ausgerichtet">optional</span>` : ""}</div><h2>${esc(r.name)}</h2><div class="small muted">${nf(r.dist, r.dist % 1 ? 1 : 0)} km${r.terrain === "trail" ? " · Trail" : ""}${r.courseNote ? " · " + esc(r.courseNote) : ""}${r.note ? " · " + esc(r.note) : ""}${(() => { const sh = shoeHintFor(r.date, {type: "race", km: r.dist}); return sh ? ` · <span class="r-shoe">Schuh <b>${esc(sh)}</b></span>` : ""; })()}</div></div>
       <div class="count"><div class="bignum num">${days}</div><small>${days === 1 ? "Tag" : "Tage"}</small></div></div>
-      ${r.intent ? `<div class="intentrow"><span class="pill info">${esc(INTENT[r.intent] || r.intent)}</span>${r.intentNote ? `<span class="muted">${esc(r.intentNote)}</span>` : ""}</div>` : ""}
+      ${r.intent ? `<div class="intentrow"><span class="pill info">${esc(INTENT[r.intent] || r.intent)}</span>${r.intentNote ? `<span class="muted in-note" title="${esc(r.intentNote)}" data-innote>${esc(r.intentNote)}</span>` : ""}</div>` : ""}
       ${f ? `<div class="race-body">${f.prob != null ? `<div class="gauge">${gaugeSvg(f.prob, probColor(f.prob))}<div class="bignum num" style="color:${probColor(f.prob)}">${nf(f.prob * 100)}%</div><small>Chance Ziel</small></div>` : `<div class="gauge"><div class="small muted">Kein Ziel gesetzt</div></div>`}
         <dl class="kv"><dt>Prognose${r.intent && r.intent !== "pb" && r.intent !== "goal" ? "<small>bei vollem Einsatz</small>" : ""}</dt><dd><b>${fmtT(f.pred, long)}</b></dd><dt>Pace</dt><dd>${fmtP(f.pred / r.dist)}/km</dd><dt>Ziel${r.goal && r.goalTentative ? "<small>vorläufig</small>" : ""}</dt><dd>${r.goal ? fmtT(r.goal, long) : "<span class=\"muted\">offen</span>"}</dd>${delta}</dl></div>
         ${corridorHtml(f, r.goal, long)}
@@ -3162,7 +3199,6 @@ function renderRaces() {
         <details><summary>Begründung</summary><ul>${f.reasons.map(x => `<li>${x}</li>`).join("")}</ul></details>` :
         `<p class="note">${S.fitness ? "Für eine Prognose fehlen Rennergebnisse." : "Prognose erscheint, sobald die Coros-Daten geladen sind."}</p>`}
       ${r.optional ? "" : rrHtml(r)}
-      ${(() => { const sh = shoeHintFor(r.date, {type: "race", km: r.dist}); return sh ? `<div class="small"><span class="muted">Schuh:</span> <b>${esc(sh)}</b></div>` : ""; })()}
       <div class="goalrow"><label class="small muted" for="goal-${esc(r.id)}">Zielzeit</label><input id="goal-${esc(r.id)}" data-goal="${esc(r.id)}" value="${r.goal ? fmtT(r.goal, long) : ""}" placeholder="${long ? "1:30:00" : "40:00"}" class="t-in" inputmode="decimal" autocomplete="off"><button class="btn" type="button" data-savegoal="${esc(r.id)}">Speichern</button></div>
       ${delAsk(r)}
       ${raceBgHtml(r)}
@@ -4527,8 +4563,7 @@ function raceReadiness(r) {
 const rrColor = p => p >= 85 ? "var(--good)" : p >= 65 ? "var(--warn)" : "var(--bad)";
 function rrHtml(r) {
   const x = raceReadiness(r); if (!x) return "";
-  return `<div class="rr"><div class="rr-h"><span class="eyebrow">Rennbereitschaft</span><b class="num" style="color:${rrColor(x.pct)}">${x.pct} %</b></div>
-    <div class="meter" style="margin:4px 0 6px"><span style="width:${Math.max(3, x.pct)}%;background:${rrColor(x.pct)}"></span></div>
+  return `<div class="rr"><div class="rr-h"><span class="eyebrow">Bereitschaft</span><div class="meter"><span style="width:${Math.max(3, x.pct)}%;background:${rrColor(x.pct)}"></span></div><b class="num" style="color:${rrColor(x.pct)}">${x.pct} %</b></div>
     <div class="small muted">Ø 6 Wochen <b style="color:var(--ink)">${nf(x.vol)}</b> von ${x.V} km/Woche · längster Lauf (8 Wochen) <b style="color:var(--ink)">${km1(x.longest)}</b> von ${x.Lr} km${r.dist > 22 ? ` · ${x.nLong} × ab ${nf(x.Lr * .8)} km` : ""}${x.weeks ? ` · noch ${x.weeks} ${x.weeks === 1 ? "Woche" : "Wochen"}` : ""}</div></div>`;
 }
 
@@ -4951,6 +4986,7 @@ async function saveShoeDay(day, id) {
   catch { showToast("Speichern hat nicht geklappt.", "Bitte erneut versuchen."); }
   renderShoes(); renderSuggestion();
 }
+document.addEventListener("click", ev => { const n = ev.target.closest("[data-innote]"); if (n) n.classList.toggle("open"); });
 document.addEventListener("change", ev => { const s = ev.target.closest("[data-shday]"); if (s) saveShoeDay(s.dataset.shday, s.value); });
 /* Nachgefragt wird erst ab dem 12.12.2026 (Wunsch von Florian: ältere Läufe nicht abfragen) */
 const SHOE_ASK_FROM = "2026-12-12";
