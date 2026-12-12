@@ -2352,7 +2352,11 @@ function closeDayPop() { $("dayPop").hidden = true; }
 $("heatmap").addEventListener("click", ev => { const r = ev.target.closest("[data-hday]"); if (r) { ev.stopPropagation(); openDayPop(r.dataset.hday, ev.clientX, ev.clientY); } });
 $("dayPop").addEventListener("click", ev => {
   if (ev.target.closest("[data-dpclose]")) { closeDayPop(); return; }
-  const g = ev.target.closest("[data-dpgo]"); if (g) { closeDayPop(); openActivity(g.dataset.dpgo); }
+  const g = ev.target.closest("[data-dpgo]"); if (g) {
+    /* erst zum Reiter Aktivitäten (ersetzt den Fenster-Schritt im Verlauf), dann Pop-up zu und Details öffnen */
+    const lbl = g.dataset.dpgo; if (curView !== "aktivitaeten") showView("aktivitaeten", true);
+    closeDayPop(); if (!$("secBg").hidden) closeSec(); requestAnimationFrame(() => { rerunCharts(); openActivity(lbl); });
+  }
 });
 document.addEventListener("click", ev => { if (!$("dayPop").hidden && !ev.target.closest("#dayPop") && !ev.target.closest("[data-hday]") && !ev.target.closest("[data-wk]")) closeDayPop(); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("dayPop").hidden) closeDayPop(); });
