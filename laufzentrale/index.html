@@ -6,10 +6,13 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Anton&family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" id="fontCss" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&display=swap">
 <script>
 /* Look sofort setzen, damit nichts aufblitzt */
-(function () { try { var s = JSON.parse(localStorage.getItem("lz-settings") || "{}"); document.documentElement.setAttribute("data-skin", s.skin || "watch"); document.documentElement.setAttribute("data-mode", s.mode || (s.skin && s.skin !== "watch" ? "auto" : "dark")); } catch (e) { document.documentElement.setAttribute("data-skin", "watch"); document.documentElement.setAttribute("data-mode", "dark"); } })();
+/* Look „Premium“ (pro) ist ab Version 37 Standard; ältere Einstellungen werden einmalig umgestellt (skinV 2). Geladen werden nur die Schriften des aktiven Looks. */
+var LZ_FONTS = {pro: "Inter+Tight:wght@400..800", watch: "Saira+Condensed:wght@600;700;800&family=Saira:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700", clean: "Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500", mag: "Anton&family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@400;700"};
+function lzFont(sk) { var l = document.getElementById("fontCss"); var h = "https://fonts.googleapis.com/css2?family=" + (LZ_FONTS[sk] || LZ_FONTS.pro) + "&display=swap"; if (l && l.href !== h) l.href = h; }
+(function () { try { var s = JSON.parse(localStorage.getItem("lz-settings") || "{}"); if (s.skinV !== 2) { s.skin = "pro"; s.skinV = 2; s.mode = s.mode || "dark"; } lzFont(s.skin || "pro"); document.documentElement.setAttribute("data-skin", s.skin || "pro"); document.documentElement.setAttribute("data-mode", s.mode || (s.skin && s.skin !== "watch" && s.skin !== "pro" ? "auto" : "dark")); } catch (e) { document.documentElement.setAttribute("data-skin", "pro"); document.documentElement.setAttribute("data-mode", "dark"); } })();
 </script>
 <style>
 :root{--radius:18px;--radius-s:10px;--font-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;--font-body:"Saira",system-ui,-apple-system,"Segoe UI",sans-serif;--font-data:"JetBrains Mono",ui-monospace,"SF Mono",Consolas,monospace;--display-weight:700;--display-tt:uppercase;--display-ls:.03em;--num-weight:700;--panel-border:1px solid var(--line);--bg:#eaeff1;--bg-2:#dfe7ea;--surface:#ffffff;--surface-2:#f1f5f6;--ink:#0b1116;--muted:#5a6872;--line:#d5dde2;--accent:#077556;--accent-2:#e3611b;--c3:#1584b0;--c4:#8a4fd1;--good:#0f7444;--warn:#8e5800;--bad:#b62e4d;--accent-ink:#ffffff;--shadow:0 1px 2px rgb(10 20 30/.05);--glow:none;color-scheme:light;--accent-soft:color-mix(in srgb,var(--accent) 15%,transparent);--accent-2-soft:color-mix(in srgb,var(--accent-2) 16%,transparent);--good-soft:color-mix(in srgb,var(--good) 15%,transparent);--warn-soft:color-mix(in srgb,var(--warn) 16%,transparent);--bad-soft:color-mix(in srgb,var(--bad) 14%,transparent);--band:color-mix(in srgb,var(--accent) 12%,transparent);--grid:color-mix(in srgb,var(--line) 75%,transparent);--z1:color-mix(in srgb,var(--muted) 70%,var(--surface));--z2:var(--c3);--z3:var(--good);--z4:var(--warn);--z5:var(--bad)}
@@ -618,7 +621,8 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
 .sheet-bg[hidden]{display:none}
 .sheet{background:var(--surface);color:var(--ink);border-radius:var(--radius);width:min(560px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgb(0 0 0/.35);border:var(--panel-border)}
 :root[data-skin="mag"] .sheet{border:3px solid var(--ink)}
-.skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:520px){.skins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.skins{grid-template-columns:1fr}}
 .skin{border:2px solid var(--line);border-radius:var(--radius-s);padding:0;overflow:hidden;background:none;text-align:left;min-width:0}
 .skin[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
@@ -760,10 +764,133 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
 .typechip[class*="t-"]{color:color-mix(in srgb,var(--tc) 68%,var(--ink))}.typechip[class*="t-"] i{background:var(--tc)}
 .wk-d.today .km{color:var(--ink)}
 /* sehr schmale Handys: Reiter-Beschriftung in der schmalen Schrift, damit „RunPotential“ ganz zu lesen ist */
-@media (max-width:375px){:root:not([data-skin="mag"]) .tab span{font-family:"Saira Condensed","Arial Narrow",system-ui,sans-serif;font-size:13px;letter-spacing:0}}
+@media (max-width:375px){:root:not([data-skin="mag"]):not([data-skin="pro"]) .tab span{font-family:"Saira Condensed","Arial Narrow",system-ui,sans-serif;font-size:13px;letter-spacing:0}}
 /* sichtbare Rückmeldung beim Drücken, ohne das Layout zu verschieben */
 .btn,.chip,.hx-chip,.iconbtn,.tab,.wk-d,.hx-redo,.dmove button{transition:transform .08s ease,background-color .2s,border-color .15s,color .2s}
 .btn:active:not(:disabled),.chip:active,.hx-chip:active,.iconbtn:active,.tab:active,.wk-d:active,.hx-redo:active,.dmove button:active:not(:disabled){transform:scale(.96)}
+
+/* ================= Look „Premium“ (pro, Standard ab v37) =================
+   Tiefes Schwarz mit fein abgestuften Flächen, Haarlinien, eine Schrift (Inter Tight) mit Tabellenziffern,
+   Akzent nur für Daten und Aktionen. Für flüssiges Scrollen: keine festen Hintergründe, keine Weichzeichner
+   außer an Kopf und Reiterleiste, keine Glow-Filter, Panels außerhalb des Bildschirms werden nicht gezeichnet. */
+:root[data-skin="pro"]{--radius:20px;--radius-s:12px;--font-display:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-body:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-data:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display-weight:700;--display-tt:none;--display-ls:-.022em;--num-weight:700;--panel-border:1px solid var(--line);--bg:#f3f4f6;--bg-2:#e9ebef;--surface:#ffffff;--surface-2:#f2f3f6;--ink:#0b0d10;--muted:#59616c;--line:#e2e5e9;--accent:#077f5a;--accent-2:#d9541c;--c3:#0a78b5;--c4:#7048e0;--good:#0b7a4b;--warn:#8f5c00;--bad:#bf2d4a;--accent-ink:#ffffff;--shadow:0 1px 2px rgb(16 24 40/.05),0 6px 20px rgb(16 24 40/.06);--glow:none;--hi:0 0 #0000;--elev:#ffffff;color-scheme:light}
+:root[data-skin="pro"][data-theme="dark"],:root[data-skin="pro"][data-mode="dark"]:not(#_){--bg:#050607;--bg-2:#0a0c0f;--surface:#0e1013;--surface-2:#171a1f;--ink:#f4f6f8;--muted:#8d949e;--line:#1e2228;--accent:#3cf2b4;--accent-2:#ff7d47;--c3:#5ac8fa;--c4:#b18cff;--good:#3ddc97;--warn:#ffc043;--bad:#ff6b81;--accent-ink:#02130c;--shadow:none;--glow:none;--hi:inset 0 1px 0 rgb(255 255 255/.045);--elev:#13161a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-skin="pro"]:not([data-theme="light"]):not([data-mode="light"]){--bg:#050607;--bg-2:#0a0c0f;--surface:#0e1013;--surface-2:#171a1f;--ink:#f4f6f8;--muted:#8d949e;--line:#1e2228;--accent:#3cf2b4;--accent-2:#ff7d47;--c3:#5ac8fa;--c4:#b18cff;--good:#3ddc97;--warn:#ffc043;--bad:#ff6b81;--accent-ink:#02130c;--shadow:none;--glow:none;--hi:inset 0 1px 0 rgb(255 255 255/.045);--elev:#13161a;color-scheme:dark}}
+:root[data-skin="pro"][data-mode="light"]:not(#_){--bg:#f3f4f6;--bg-2:#e9ebef;--surface:#ffffff;--surface-2:#f2f3f6;--ink:#0b0d10;--muted:#59616c;--line:#e2e5e9;--accent:#077f5a;--accent-2:#d9541c;--c3:#0a78b5;--c4:#7048e0;--good:#0b7a4b;--warn:#8f5c00;--bad:#bf2d4a;--accent-ink:#ffffff;--shadow:0 1px 2px rgb(16 24 40/.05),0 6px 20px rgb(16 24 40/.06);--glow:none;--hi:0 0 #0000;--elev:#ffffff;color-scheme:light}
+:root[data-skin="pro"]{--grad:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 45%,var(--c3)))}
+
+:root[data-skin="pro"] body{background:radial-gradient(1100px 420px at 50% -260px,color-mix(in srgb,var(--accent) 8%,transparent),transparent 72%) no-repeat,var(--bg);font-size:15px;letter-spacing:-.006em;font-feature-settings:"cv11","ss01"}
+:root[data-skin="pro"] .num,:root[data-skin="pro"] .mono,:root[data-skin="pro"] td.n,:root[data-skin="pro"] .bignum,:root[data-skin="pro"] .chart text,:root[data-skin="pro"] .kv dd{font-variant-numeric:tabular-nums;font-feature-settings:"tnum","cv11"}
+:root[data-skin="pro"] ::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+:root[data-skin="pro"] h2{font-size:21px;font-weight:700;letter-spacing:-.025em}
+:root[data-skin="pro"] h3{font-size:16px;font-weight:650;letter-spacing:-.015em}
+:root[data-skin="pro"] .eyebrow,:root[data-skin="pro"] .hx-eyebrow,:root[data-skin="pro"] .hx-date{font-size:11.5px;letter-spacing:.11em;font-weight:600;color:var(--muted);opacity:1}
+
+/* Kopf und Reiter */
+:root[data-skin="pro"] .top{background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+:root[data-skin="pro"] .head{padding-bottom:12px}
+:root[data-skin="pro"] .logo{background:var(--grad);border-radius:11px;box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 6px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
+:root[data-skin="pro"] .brand h1{font-size:20px;font-weight:750;letter-spacing:-.03em}
+:root[data-skin="pro"] .brand .date{font-size:12.5px}
+:root[data-skin="pro"] .iconbtn{border:1px solid var(--line);background:var(--surface);box-shadow:var(--hi);border-radius:12px}
+:root[data-skin="pro"] .iconbtn:hover{color:var(--ink);background:var(--surface-2)}
+:root[data-skin="pro"] .tabs{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;gap:2px;box-shadow:var(--hi),var(--shadow)}
+:root[data-skin="pro"] .tab{border-radius:11px;font-weight:600;font-size:14px;letter-spacing:-.01em;padding:9px 8px;position:relative}
+:root[data-skin="pro"] .tab:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent)}
+:root[data-skin="pro"] .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);box-shadow:0 1px 2px rgb(0 0 0/.2)}
+:root[data-skin="pro"] .tab[aria-selected="true"] svg{stroke:var(--bg)}
+
+/* Flächen */
+:root[data-skin="pro"] .panel,:root[data-skin="pro"] .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--hi),var(--shadow)}
+:root[data-skin="pro"] .panel{padding:20px}
+:root[data-skin="pro"] .panel.yr-banner{background:radial-gradient(90% 180% at 0% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),radial-gradient(60% 160% at 100% 100%,color-mix(in srgb,var(--c4) 12%,transparent),transparent 65%),var(--surface)}
+:root[data-skin="pro"] .seg button{white-space:nowrap}
+:root[data-skin="pro"] .grid{gap:16px}:root[data-skin="pro"] .mt{margin-top:16px}
+:root[data-skin="pro"] .dm,:root[data-skin="pro"] .mb-c,:root[data-skin="pro"] .cmp{background:var(--surface-2);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:14px}
+:root[data-skin="pro"] .bignum{font-weight:700;letter-spacing:-.04em}
+:root[data-skin="pro"] .kpi .k-v,:root[data-skin="pro"] .dm .v,:root[data-skin="pro"] .mb-v{letter-spacing:-.035em;font-weight:700}
+:root[data-skin="pro"] .state{font-weight:700;letter-spacing:-.025em}
+:root[data-skin="pro"] .meter{height:6px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+:root[data-skin="pro"] .meter span{background:var(--grad)}
+
+/* Heute: Einstieg */
+:root[data-skin="pro"] .hx{border-radius:26px;border:1px solid var(--line);box-shadow:var(--hi),var(--shadow);
+  background:radial-gradient(120% 150% at 0% 0%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 52%),radial-gradient(90% 130% at 100% 100%,color-mix(in srgb,var(--c3) 13%,transparent),transparent 60%),var(--surface)}
+:root[data-skin="pro"] .hx .hx-glow{display:none}
+:root[data-skin="pro"] .hx-greet{font-size:clamp(30px,4.4vw,44px);font-weight:750;letter-spacing:-.035em}
+:root[data-skin="pro"] .hx-chip{background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none;font-weight:550}
+:root[data-skin="pro"] .hx-chip:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+:root[data-skin="pro"] .hx-chip b{font-family:var(--font-body);font-weight:700}
+:root[data-skin="pro"] .hx-ring .ring-bg{stroke:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+:root[data-skin="pro"] .ring-wrap .ring-fg{filter:none}
+:root[data-skin="pro"] .hx .state{font-size:23px}
+
+/* Wochenleiste */
+:root[data-skin="pro"] .wk-d{border:1px solid var(--line);border-radius:14px;box-shadow:var(--hi)}
+:root[data-skin="pro"] .wk-d:hover{border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
+:root[data-skin="pro"] .wk-d .wd{font-size:11px;letter-spacing:.1em}
+:root[data-skin="pro"] .wk-d .dn{font-weight:700;letter-spacing:-.03em}
+:root[data-skin="pro"] .wk-d.today{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-color:color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:var(--hi),0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+:root[data-skin="pro"] .wk-d .bub:not(.ok):not(.miss):not(.has){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+
+/* Bedienelemente */
+:root[data-skin="pro"] .btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;font-weight:600;letter-spacing:-.01em;box-shadow:var(--hi);padding:9px 15px}
+:root[data-skin="pro"] .btn:hover{border-color:color-mix(in srgb,var(--ink) 28%,var(--line));background:var(--surface-2)}
+:root[data-skin="pro"] .btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 4px 14px color-mix(in srgb,var(--accent) 25%,transparent)}
+:root[data-skin="pro"] .btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#fff)}
+:root[data-skin="pro"] .btn.ghost,:root[data-skin="pro"] .btn.link{box-shadow:none}
+:root[data-skin="pro"] .chip{border-radius:999px;font-weight:600;background:var(--surface)}
+:root[data-skin="pro"] .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+:root[data-skin="pro"] .seg{background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:13px}
+:root[data-skin="pro"] .seg button{border-radius:10px}
+:root[data-skin="pro"] .seg button[aria-pressed="true"]{background:var(--elev);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.18),var(--hi)}
+:root[data-skin="pro"] .pill{font-weight:650;letter-spacing:0;padding:3px 10px}
+:root[data-skin="pro"] .typechip{font-weight:650}
+:root[data-skin="pro"] input,:root[data-skin="pro"] select,:root[data-skin="pro"] textarea{border-radius:11px}
+
+/* Tabellen, Diagramme, Fenster */
+:root[data-skin="pro"] th{font-size:11.5px;letter-spacing:.08em;font-weight:600}
+:root[data-skin="pro"] td{border-bottom-color:color-mix(in srgb,var(--line) 75%,transparent)}
+:root[data-skin="pro"] .chart text{font-family:var(--font-body);font-size:11px}
+:root[data-skin="pro"] .chart .ln.glow{filter:none}
+:root[data-skin="pro"] .sheet-bg{background:rgb(3 4 6/.62)}
+:root[data-skin="pro"] .sheet,:root[data-skin="pro"] .daypop{background:var(--elev);border:1px solid var(--line);border-radius:22px;box-shadow:var(--hi),0 30px 80px rgb(0 0 0/.45)}
+:root[data-skin="pro"] .tip,:root[data-skin="pro"] .toast{border-radius:14px}
+
+/* Startbild */
+:root[data-skin="pro"] .splash{background:radial-gradient(80% 60% at 50% 40%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),var(--bg)}
+:root[data-skin="pro"] .sp-logo{background:var(--grad);border-radius:28px;box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 20px 60px color-mix(in srgb,var(--accent) 30%,transparent)}
+:root[data-skin="pro"] .sp-word{letter-spacing:-.03em;font-weight:800}
+:root[data-skin="pro"] .sp-fill{background:var(--grad);box-shadow:none}
+:root[data-skin="pro"] .sp-runner{box-shadow:none}
+
+/* Handy: schwebende Glas-Reiterleiste, aktiver Reiter mit Akzentstrich */
+@media(max-width:720px){
+  :root[data-skin="pro"] .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  :root[data-skin="pro"] .tabs{border-radius:0;border:0;border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.8) blur(18px);-webkit-backdrop-filter:saturate(1.8) blur(18px);box-shadow:none;padding-top:7px}
+  :root[data-skin="pro"] .tab{font-size:11.5px;font-weight:600;letter-spacing:-.01em;border-radius:12px}
+  :root[data-skin="pro"] .tab[aria-selected="true"]{background:none;color:var(--ink);box-shadow:none}
+  :root[data-skin="pro"] .tab[aria-selected="true"] svg{stroke:var(--accent)}
+  :root[data-skin="pro"] .tab[aria-selected="true"]::before{content:"";position:absolute;top:-7px;left:50%;width:24px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);transform:translateX(-50%)}
+  :root[data-skin="pro"] .panel{padding:16px;border-radius:18px}
+  :root[data-skin="pro"] .hx{border-radius:22px}
+  :root[data-skin="pro"] .brand h1{font-size:19px}
+  :root[data-skin="pro"] .tab{padding:6px 0;font-size:10.5px;letter-spacing:-.015em}
+  :root[data-skin="pro"] .tab span{text-overflow:clip}
+}
+/* Handy: Hinweis-Chips als wischbare Zeile statt sechs Zeilen untereinander */
+@media(max-width:560px){
+  :root[data-skin="pro"] .hx-chips{flex-wrap:nowrap;overflow-x:auto;margin:14px -18px 0;padding:0 18px 2px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  :root[data-skin="pro"] .hx-chips::-webkit-scrollbar{display:none}
+  :root[data-skin="pro"] .hx-chip{flex:none;scroll-snap-align:start}
+}
+@media (max-width:375px){:root[data-skin="pro"] .tab span{font-size:10px;letter-spacing:-.03em}}
+
+/* Flüssig: nur sichtbare Panels zeichnen, Kanten schärfer rendern */
+:root[data-skin="pro"] .view > .panel,:root[data-skin="pro"] .view > .grid > .panel,:root[data-skin="pro"] .view > section.panel{content-visibility:auto;contain-intrinsic-size:auto 360px}
+:root[data-skin="pro"] .view{animation:fadeO .22s ease}
+@keyframes fadeO{from{opacity:0}to{opacity:1}}
+@media (hover:hover){:root[data-skin="pro"]{scrollbar-color:color-mix(in srgb,var(--ink) 22%,transparent) transparent;scrollbar-width:thin}}
 </style>
 
 <!-- Startsequenz (4 s) -->
@@ -1031,6 +1158,7 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
     <div class="panel-head" style="margin-bottom:4px"><h2 id="setTitle">Einstellungen</h2><button class="iconbtn" id="settingsClose" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="set-sec"><h3>Look</h3>
       <div class="skins" id="skinPick">
+        <button class="skin" type="button" data-skin="pro" aria-pressed="false"><div class="sw" style="background:radial-gradient(120% 120% at 0 0,#123a2e,#050607 60%)"><span class="ln" style="background:linear-gradient(90deg,#3cf2b4,#5ac8fa);width:80%"></span><span class="ln" style="background:#ff7d47;width:55%"></span><span class="ln" style="background:#f4f6f8;width:68%;opacity:.8"></span></div><div class="nm">Premium<small>Standard, edel</small></div></button>
         <button class="skin" type="button" data-skin="watch" aria-pressed="false"><div class="sw" style="background:#06080b"><span class="ln" style="background:#21e6a6;width:80%;box-shadow:0 0 8px #21e6a6"></span><span class="ln" style="background:#ff8a3d;width:55%"></span><span class="ln" style="background:#4cc9f0;width:68%"></span></div><div class="nm">Sportuhr<small>dunkel, Neon</small></div></button>
         <button class="skin" type="button" data-skin="clean" aria-pressed="false"><div class="sw" style="background:#f4f5f8"><span class="ln" style="background:#5465e8;width:80%"></span><span class="ln" style="background:#ef8565;width:55%"></span><span class="ln" style="background:#3fa89d;width:68%"></span></div><div class="nm">Clean<small>hell, ruhig</small></div></button>
         <button class="skin" type="button" data-skin="mag" aria-pressed="false"><div class="sw" style="background:#f2ede2;border-top:5px solid #111"><span style="font:24px/1 Anton,Impact,sans-serif;color:#111">82</span><span class="ln" style="background:#e5321b;width:70%;border-radius:0"></span></div><div class="nm">Magazin<small>kräftig, Print</small></div></button>
@@ -1105,8 +1233,11 @@ const formTxt = v => { const n = Math.round(v) || 0; return (n > 0 ? "+" : "") +
 const isUpcoming = r => r.date > TODAY || (r.date === TODAY && !r.result && !r.resultCand);
 /* Ergebnis auf flache Strecke umgerechnet (Streckenfaktor wie in der Prognose) */
 const flatResult = r => r.result / (r.course || 1);
-const km1 = v => (Math.round(v * 10) / 10).toLocaleString("de-DE", {minimumFractionDigits: 1, maximumFractionDigits: 1});
-const nf = (v, d = 0) => Number(v).toLocaleString("de-DE", {minimumFractionDigits: d, maximumFractionDigits: d});
+/* Zahlenformate einmal anlegen und wiederverwenden (toLocaleString baut sonst bei jedem Aufruf einen neuen Formatierer) */
+const NFC = {};
+const nfFmt = d => NFC[d] || (NFC[d] = new Intl.NumberFormat("de-DE", {minimumFractionDigits: d, maximumFractionDigits: d}));
+const km1 = v => nfFmt(1).format(Math.round(v * 10) / 10);
+const nf = (v, d = 0) => nfFmt(d).format(Number(v));
 const median = a => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : NaN; };
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
@@ -1374,11 +1505,13 @@ document.addEventListener("click", async ev => {
 
 
 /* ============ Einstellungen (Look, Helligkeit, HFmax) ============ */
-const SET_DEF = {skin: "watch", mode: "dark", hfmax: null, hfAuto: null, splash: true};
-S.settings = (() => { try { return Object.assign({}, SET_DEF, JSON.parse(lsGet("lz-settings") || "{}")); } catch { return {...SET_DEF}; } })();
+const SET_DEF = {skin: "pro", skinV: 2, mode: "dark", hfmax: null, hfAuto: null, splash: true};
+/* einmalige Umstellung auf den neuen Standard-Look; danach bleibt jede eigene Wahl erhalten */
+const migrateLook = raw => { const o = Object.assign({}, SET_DEF, raw); if (raw.skinV !== 2) { o.skin = "pro"; o.skinV = 2; } return o; };
+S.settings = (() => { try { return migrateLook(JSON.parse(lsGet("lz-settings") || "{}")); } catch { return {...SET_DEF}; } })();
 function applySettings() {
   const r = document.documentElement;
-  r.setAttribute("data-skin", S.settings.skin); r.setAttribute("data-mode", S.settings.mode);
+  r.setAttribute("data-skin", S.settings.skin); r.setAttribute("data-mode", S.settings.mode); lzFont(S.settings.skin);
   document.querySelectorAll("#skinPick .skin").forEach(b => b.setAttribute("aria-pressed", b.dataset.skin === S.settings.skin ? "true" : "false"));
   document.querySelectorAll("#modePick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === S.settings.mode ? "true" : "false"));
   $("hfmaxIn").value = S.settings.hfmax || "";
@@ -1401,7 +1534,7 @@ async function loadRemoteSettings(user) {
   try {
     S.uid = await user.id(); if (!S.uid || !S.db) throw 0;
     const snap = await S.db.collection("data/users/" + S.uid).doc("settings").get();
-    if (snap.exists) { S.settings = Object.assign({}, SET_DEF, snap.data()); lsSet("lz-settings", JSON.stringify(S.settings)); applySettings(); rerunCharts(); }
+    if (snap.exists) { const rem = snap.data(); S.settings = migrateLook(rem); if (rem.skinV !== 2) saveSettings(); lsSet("lz-settings", JSON.stringify(S.settings)); applySettings(); rerunCharts(true); }
   } catch {}
   S.settingsReady = true; raiseHfAuto(); $("hfmaxHint").textContent = hfHint(); autoAI();
 }
@@ -1518,14 +1651,25 @@ const ZCOL = ["var(--z1)", "var(--z2)", "var(--z3)", "var(--z4)", "var(--z5)"];
 /* ============ Diagramm-Bausteine ============ */
 // Jedes Diagramm wird in der echten Breite seines Containers gezeichnet, damit Schrift auf dem Handy lesbar bleibt.
 const CHARTS = new Map();
-function setHTML(el, html) { if (el._h !== html) { el.innerHTML = html; el._h = html; } }
+/* Diagramme gesammelt zeichnen: erst alle Breiten lesen, dann schreiben (ein Layout statt eines je Diagramm) */
+const PEND = new Map(); let pendQ = false;
+function writeHTML(el, html) { if (el._h !== html) { el.innerHTML = html; el._h = html; } }
+function setHTML(el, html) { PEND.delete(el); writeHTML(el, html); }
+function drawCharts(jobs, force) {
+  const ws = jobs.map(([el]) => Math.floor(el.clientWidth));
+  jobs.forEach(([el, fn], i) => { const W = ws[i]; if (W > 40 && (force || W !== el._w)) { el._w = W; writeHTML(el, fn(W)); } });
+}
+function flushCharts() { pendQ = false; const jobs = [...PEND]; PEND.clear(); drawCharts(jobs, true); }
 function chartInto(el, fn) {
   if (!el) return;
-  CHARTS.set(el, fn);
-  const W = Math.floor(el.clientWidth);
-  if (W > 40) setHTML(el, fn(W));
+  CHARTS.set(el, fn); PEND.set(el, fn);
+  if (!pendQ) { pendQ = true; queueMicrotask(flushCharts); }
 }
-function rerunCharts() { CHARTS.forEach((fn, el) => { if (!document.body.contains(el)) { CHARTS.delete(el); return; } const W = Math.floor(el.clientWidth); if (W > 40) setHTML(el, fn(W)); }); }
+/* force === true: auch bei gleicher Breite neu zeichnen (z. B. neuer Look); per requestAnimationFrame nur bei geänderter Breite */
+function rerunCharts(force) {
+  const jobs = []; CHARTS.forEach((fn, el) => { if (!el.isConnected) { CHARTS.delete(el); return; } jobs.push([el, fn]); });
+  drawCharts(jobs, force === true);
+}
 let rzT = null; let lastW = innerWidth;
 addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 2) { lastW = innerWidth; rerunCharts(); } }, 150); });
 const narrow = W => W < 480;
@@ -3900,7 +4044,7 @@ function tintRunPotential() {
   const cs = getComputedStyle(document.documentElement); const v = n => cs.getPropertyValue(n).trim();
   // Schrift der Laufzentrale auch in der App laden
   const fl = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]');
-  if (fl && !doc.getElementById("lz-font")) { const l = doc.createElement("link"); l.id = "lz-font"; l.rel = "stylesheet"; l.href = fl.href; doc.head.appendChild(l); }
+  if (fl) { let l = doc.getElementById("lz-font"); if (!l) { l = doc.createElement("link"); l.id = "lz-font"; l.rel = "stylesheet"; doc.head.appendChild(l); } if (l.href !== fl.href) l.href = fl.href; }
   const css = `:root{--bg:${v("--bg")}!important;--panel:${v("--surface")}!important;--panel-alt:${v("--surface-2")}!important;--line:${v("--line")}!important;--edge:${v("--line")}!important;--text:${v("--ink")}!important;--muted:${v("--muted")}!important;--accent:${v("--accent")}!important;--accent-2:${v("--accent")}!important;--good:${v("--good")}!important;--danger:${v("--bad")}!important;--radius:${v("--radius-s") || "12px"}!important;--font-sans:${v("--font-body")}!important;--font-mono:${v("--font-data")}!important;color-scheme:${v("color-scheme") || "dark"}}
     body{background:${v("--bg")}!important}
     header{display:none!important}
