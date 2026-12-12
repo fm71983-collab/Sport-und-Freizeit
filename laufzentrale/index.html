@@ -4935,7 +4935,8 @@ function openShoeForm(id, retire) {
       <label>km-Stand<input id="sf-startKm" type="number" min="0" step="0.01" inputmode="decimal" value="${+s.startKm || 0}"></label>
       <label>km-Stand vom<input id="sf-kmAt" type="date" value="${esc(shoeKmAt(s))}"></label>
       <label>Grenze in km<input id="sf-maxKm" type="number" min="100" step="10" inputmode="numeric" value="${esc(s.maxKm || "")}" placeholder="${SHOE_MAX[s.role] || 700}"></label>
-      <label>Preis in €<input id="sf-price" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.price || "")}"></label>
+      <label>Preis in €<input id="sf-price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(s.price || "")}"></label>
+      <label>Gekauft am<input id="sf-bought" type="date" value="${esc(s.bought || "")}"></label>
       <label class="sf-ck"><input id="sf-carbon" type="checkbox"${s.carbon ? " checked" : ""}> Carbon-Platte</label>
       <label>Rennschuh nutzen für${sel("raceUse", s.raceUse || "race", {race: "nur Rennen", key: "Rennen und Schlüsseleinheiten"})}</label>
     </div>
@@ -4963,7 +4964,7 @@ $("shoeBg").addEventListener("click", async ev => {
   else {
     const old = ed.id ? S.shoes[ed.id] : {status: "active"};
     d = {...old, name: v("name"), brand: v("brand"), model: v("model"), role: v("role"), since: v("since") || TODAY,
-      startKm: Math.max(0, Math.round((+String(v("startKm")).replace(",", ".") || 0) * 100) / 100), kmAt: v("kmAt") || null, maxKm: +v("maxKm") || null, price: +v("price") || null, carbon: v("carbon"), raceUse: v("raceUse")};
+      startKm: Math.max(0, Math.round((+String(v("startKm")).replace(",", ".") || 0) * 100) / 100), kmAt: v("kmAt") || null, maxKm: +v("maxKm") || null, price: +v("price") || null, bought: v("bought") || null, carbon: v("carbon"), raceUse: v("raceUse")};
     /* Stichtag unverändert: genauen Zeitpunkt (Coros-Liste) behalten, sonst gilt das Tagesende */
     d.kmTs = d.kmAt && d.kmAt === ed.kmAt && old.source === "coros-liste" && (+old.startKm || 0) === d.startKm ? (old.kmTs || SHOE_KM_TS) : null; d.kmEdited = true;
     if (!d.name && !d.model) { $("sfMsg").textContent = "Bitte einen Namen oder ein Modell eintragen."; return; }
