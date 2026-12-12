@@ -1045,6 +1045,27 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
   .sh-act{justify-content:center;padding:0;min-height:40px}
   .sh-act span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
+
+/* Wochenbilanz im Plan: kompakte Leiste, alle vier Werte in einer Zeile */
+.kpis.wk-sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 4px}
+.wk-sum .kpi{padding:8px 12px 7px;gap:0;border-radius:calc(var(--radius) - 4px)}
+.wk-sum .kpi .k-l{font-size:11px;letter-spacing:.02em}
+.wk-sum .kpi .k-v{font-size:24px}
+:root[data-skin="mag"] .wk-sum .kpi .k-v{font-size:26px}
+.wk-sum .kpi .k-v small{font-size:11px;margin-left:2px}
+.wk-sum .kpi .k-s{font-size:11px}
+.wk-sum .meter,:root[data-skin="pro"] .wk-sum .meter{height:3px;margin:4px 0 0}
+.weekhint{font-size:12px}
+@media (max-width:640px){
+  .kpis.wk-sum{gap:5px}
+  .wk-sum .kpi{padding:6px 7px 5px;border-radius:12px}
+  .wk-sum .kpi .k-l{font-size:10px}
+  .wk-sum .kpi .k-v{font-size:18px;white-space:nowrap}
+  :root[data-skin="mag"] .wk-sum .kpi .k-v{font-size:19px}
+  .wk-sum .kpi .k-v small{font-size:10px;margin-left:1px}
+  .wk-sum .kpi .k-s{display:none}
+  .weekhint{display:none}
+}
 </style>
 
 <!-- Startsequenz (4 s) -->
@@ -1248,7 +1269,7 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
         </div>
         <button class="btn" id="aiWeekBtn" type="button">Woche analysieren</button>
       </div>
-      <div class="kpis" id="wkSummary" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-top:0"></div>
+      <div class="kpis wk-sum" id="wkSummary"></div>
       <p class="note weekhint">Tippe auf einen Tag, um die Einheit zu bearbeiten. Mit ‹ › verschiebst du sie um einen Tag.</p>
       <div class="week" id="weekGrid"></div>
       <div class="ai" id="aiWeek" hidden></div>
@@ -2735,9 +2756,9 @@ function renderPlan() {
   const volPct = st.planned ? Math.min(100, st.done / st.planned * 100) : null;
   setHTML($("wkSummary"), [
     kpi("Geplant", km1(st.plannedAll), "km", "ganze Woche"),
-    kpi("Gelaufen", km1(st.done), "km", st.planned ? `bis heute geplant ${km1(st.planned)} km` : "&nbsp;"),
-    kpi("Umfang erfüllt", volPct == null ? "–" : nf(volPct), volPct == null ? "" : "%", "bis heute", "", volPct == null ? "" : `<div class="meter"><span style="width:${volPct.toFixed(0)}%;background:${volPct >= 85 ? "var(--good)" : volPct >= 70 ? "var(--warn)" : "var(--bad)"}"></span></div>`),
-    kpi("Schlüsseleinheiten", st.keys ? `${st.keysDone}/${st.keys}` : "–", "", "Qualität · Long · Rennen")
+    kpi("Gelaufen", km1(st.done), "km", st.planned ? `Soll bis heute ${km1(st.planned)} km` : "&nbsp;"),
+    kpi("Erfüllt", volPct == null ? "–" : nf(volPct), volPct == null ? "" : "%", "Umfang bis heute", "", volPct == null ? "" : `<div class="meter"><span style="width:${volPct.toFixed(0)}%;background:${volPct >= 85 ? "var(--good)" : volPct >= 70 ? "var(--warn)" : "var(--bad)"}"></span></div>`),
+    kpi("Schlüssel", st.keys ? `${st.keysDone}/${st.keys}` : "–", "", "Qualität · Long · Rennen")
   ].join(""));
   const maxKm = Math.max(1, ...[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(mon, i); const p = S.plan[d]; return Math.max(p && p.km || 0, dayStatus(d).runKm); }));
   const cells = [];
