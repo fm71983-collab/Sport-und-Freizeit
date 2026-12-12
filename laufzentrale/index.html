@@ -4950,10 +4950,13 @@ async function saveShoeDay(day, id) {
   renderShoes(); renderSuggestion();
 }
 document.addEventListener("change", ev => { const s = ev.target.closest("[data-shday]"); if (s) saveShoeDay(s.dataset.shday, s.value); });
+/* Nachgefragt wird erst ab dem 12.12.2026 (Wunsch von Florian: ältere Läufe nicht abfragen) */
+const SHOE_ASK_FROM = "2026-12-12";
 /* Nachfrage beim Start: Läufe ohne bestätigten Schuh (keine Wahl vor dem Lauf, keine Zuordnung danach) */
 function unconfirmedRuns() {
   const act = Object.values(S.shoes); if (!act.length) return [];
-  const from = act.map(s => s.since || TODAY).sort()[0];
+  const first = act.map(s => s.since || TODAY).sort()[0];
+  const from = first > SHOE_ASK_FROM ? first : SHOE_ASK_FROM;
   const calc = S._shoeCalc || shoeCalc();
   return calc.runs.filter(a => a.date >= from && !(S.shoeRuns[a.label] && S.shoeRuns[a.label].shoe) && !(S.shoeDays[a.date] && S.shoes[S.shoeDays[a.date]])).reverse();
 }
