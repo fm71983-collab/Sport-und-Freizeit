@@ -1479,6 +1479,10 @@ $("todayLabel").textContent = dLong(TODAY);
 
 /* ============ Navigation ============ */
 const VIEWS = ["heute", "aktivitaeten", "plan", "rennen", "schuhe", "runpotential"];
+/* Handy: Tastatur nur, wenn man selbst in ein Feld tippt; die App setzt den Fokus dort nie in ein Textfeld */
+const TOUCH = matchMedia("(pointer: coarse)");
+const isTyping = el => !!el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|color|file|date|time|datetime-local|month|week)$/.test(el.type)) || el.isContentEditable);
+function softFocus(el, opts) { if (!el || (TOUCH.matches && isTyping(el))) return false; el.focus(opts); return true; }
 let curView = null, ovStack = [], skipPop = 0, ovOpener = {};
 VIEWS.forEach(x => { const p = $("view-" + x); p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", "tab-" + x); });
 document.querySelectorAll(".tab").forEach(t => { t.id = t.id || "tab-" + t.dataset.view; t.setAttribute("aria-controls", "view-" + t.dataset.view); });
@@ -2749,7 +2753,7 @@ $("phBg").addEventListener("click", ev => {
   if (t === $("phBg") || t.closest("[data-phx]")) { closePhases(); return; }
   const col = t.closest("[data-col]"); if (col) { readPhDraft(); const i = +col.closest(".phrow").dataset.i; phDraft[i].color = col.dataset.col; renderPhSheet(); return; }
   const del = t.closest("[data-phdel]"); if (del) { readPhDraft(); phDraft.splice(+del.dataset.phdel, 1); renderPhSheet(); return; }
-  if (t.closest("[data-phadd]")) { readPhDraft(); const last = phDraft[phDraft.length - 1]; const from = last ? addDays(last.to, 1) : TODAY; phDraft.push({name: "", from, to: addDays(from, 27), color: "var(--c3)"}); renderPhSheet(); const ins = document.querySelectorAll("#phSheet .ph-name"); ins[ins.length - 1].focus(); return; }
+  if (t.closest("[data-phadd]")) { readPhDraft(); const last = phDraft[phDraft.length - 1]; const from = last ? addDays(last.to, 1) : TODAY; phDraft.push({name: "", from, to: addDays(from, 27), color: "var(--c3)"}); renderPhSheet(); const ins = document.querySelectorAll("#phSheet .ph-name"); softFocus(ins[ins.length - 1]); return; }
   if (t.closest("[data-phsave]")) savePhases();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("phBg").hidden) closePhases(); });
@@ -3323,7 +3327,7 @@ function openRaceForm() {
   $("rfDate").addEventListener("change", () => { $("rfResWrap").hidden = !($("rfDate").value && $("rfDate").value < TODAY); });
   $("rfSave").addEventListener("click", saveRace);
   box.scrollIntoView({behavior: "smooth", block: "nearest"});
-  $("rfName").focus();
+  softFocus($("rfName"));
 }
 function closeRaceForm() { $("raceForm").hidden = true; $("raceForm").innerHTML = ""; if (S.q && S.q.isNew) S.q = null; }
 $("raceAddBtn").addEventListener("click", openRaceForm);
@@ -3879,7 +3883,7 @@ async function updRace(id, upd) {
 }
 $("raceCards").addEventListener("click", async ev => {
   const t = ev.target;
-  const fx = t.closest("[data-resfix]"); if (fx) { S.resFix = fx.dataset.resfix || null; renderRaces(); if (S.resFix) { const i = document.querySelector(`[data-resin="${CSS.escape(S.resFix)}"]`); if (i) i.focus(); } return; }
+  const fx = t.closest("[data-resfix]"); if (fx) { S.resFix = fx.dataset.resfix || null; renderRaces(); if (S.resFix) { const i = document.querySelector(`[data-resin="${CSS.escape(S.resFix)}"]`); if (i) softFocus(i); } return; }
   const sv = t.closest("[data-ressave]"); if (sv) {
     const id = sv.dataset.ressave; const inp = document.querySelector(`[data-resin="${CSS.escape(id)}"]`); const sec = toSec(inp.value);
     if (!(sec > 0)) { inp.setCustomValidity("Format h:mm:ss oder mm:ss"); inp.reportValidity(); return; }
@@ -4984,7 +4988,7 @@ function openShoeForm(id, retire) {
     ${id ? `<div class="actions"><button class="btn ghost del" type="button" data-sfdel>Schuh löschen</button></div>` : ""}`}
     <p class="small" id="sfMsg" role="status"></p>`;
   $("shoeBg").hidden = false;
-  const f = $("shoeSheet").querySelector("input,select"); if (f) f.focus();
+  const f = $("shoeSheet").querySelector("input,select"); if (f) softFocus(f);
 }
 function closeShoeForm() { $("shoeBg").hidden = true; $("shoeSheet").classList.remove("full"); S.shoeEdit = null; }
 $("shoeBg").addEventListener("click", async ev => {
@@ -5293,7 +5297,7 @@ new MutationObserver(() => {
       // Tastatur: Fokus ins Fenster, sich merken, wer es geöffnet hat
       const box = $(id); const ae = document.activeElement;
       ovOpener[id] = ae && ae !== document.body && !box.contains(ae) ? ae : lastOutsideFocus;
-      if (!box.contains(document.activeElement)) { const f = focusables(box)[0]; if (f) f.focus({preventScroll: true}); }
+      if (!box.contains(document.activeElement)) { const f = focusables(box).find(e => !(TOUCH.matches && isTyping(e))); if (f) f.focus({preventScroll: true}); }
     }
     else if (!open && i >= 0) {
       ovStack.splice(i, 1);
