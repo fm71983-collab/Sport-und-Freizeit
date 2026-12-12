@@ -1105,6 +1105,13 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
   .rr > .small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .race .goalrow .btn{padding-left:12px;padding-right:12px}
 }
+
+/* Schuh-Nutzung (v45) */
+.sf-use{grid-column:1/-1;border:1px solid var(--line);border-radius:var(--radius-s);padding:8px 12px 6px;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;min-width:0}
+.sf-use legend{font-size:12.5px;color:var(--muted);font-weight:600;padding:0 4px}
+.sf-use .sf-ck{min-height:40px;font-size:13.5px}
+.sf-use-q{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 4px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+@media (max-width:640px){.sf-use{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-use .sf-ck{min-height:44px}}
 </style>
 
 <!-- Startsequenz (4 s) -->
@@ -4729,16 +4736,34 @@ function runKind(a) {
   return "easy";
 }
 const ROLE_PREF = {race: ["race", "tempo", "daily"], quality: ["tempo", "race*", "daily"], long: ["long", "daily", "tempo"], easy: ["daily", "long"], trail: ["trail", "daily"]};
-/* wählt einen Schuh aus den verfügbaren; lastUse = Datum der letzten Nutzung je Schuh (für Rotation) */
-function pickShoe(kind, day, lastUse, avail) {
-  const pool = (avail || activeShoes()).filter(s => (s.since || "0000") <= day && (!s.retiredAt || s.retiredAt >= day));
-  for (const r of ROLE_PREF[kind] || ["daily"]) {
-    const role = r.replace("*", "");
-    const c = pool.filter(s => s.role === role && (r.endsWith("*") ? s.raceUse === "key" : true));
-    if (c.length) return c.sort((x, y) => (lastUse[x.id] || "").localeCompare(lastUse[y.id] || "") || (x.wearKm || 0) - (y.wearKm || 0))[0];
+/* Nutzung: wofür die App einen Schuh vorschlägt (Feld use, Liste). Ohne use gilt die Rolle wie bisher. */
+const SHOE_USE = {raceS: "Rennen bis 10 km", raceL: "Rennen ab Halbmarathon", quality: "Schlüsseleinheiten", long: "Lange Läufe", easy: "Lockere Läufe", trail: "Trail"};
+const useKey = (kind, dist) => kind === "race" ? ((dist || 0) >= 15 ? "raceL" : "raceS") : kind;
+/* Vorgabe aus Rolle (und altem Feld raceUse): genau die Einheiten, für die die Rolle bisher vorgeschlagen wurde */
+function shoeUseDefault(role, raceUse) {
+  const out = [];
+  for (const [kind, list] of Object.entries(ROLE_PREF)) {
+    if (!list.some(r => r.replace("*", "") === role && (!r.endsWith("*") || raceUse === "key"))) continue;
+    if (kind === "race") out.push("raceS", "raceL"); else out.push(kind);
   }
-  const rest = pool.filter(s => s.role !== "race");
-  return (rest.length ? rest : pool).sort((x, y) => (lastUse[x.id] || "").localeCompare(lastUse[y.id] || ""))[0] || null;
+  return Object.keys(SHOE_USE).filter(k => out.includes(k));
+}
+const shoeUse = s => Array.isArray(s.use) ? s.use : shoeUseDefault(s.role, s.raceUse);
+/* wählt einen Schuh aus den verfügbaren; lastUse = Datum der letzten Nutzung je Schuh (für Rotation); dist = Renndistanz */
+function pickShoe(kind, day, lastUse, avail, dist) {
+  const k = useKey(kind, dist);
+  const all = (avail || activeShoes()).filter(s => (s.since || "0000") <= day && (!s.retiredAt || s.retiredAt >= day));
+  const pool = all.filter(s => shoeUse(s).includes(k));
+  const prefs = ROLE_PREF[kind] || ["daily"]; const roles = prefs.map(r => r.replace("*", ""));
+  const byRot = (x, y) => (lastUse[x.id] || "").localeCompare(lastUse[y.id] || "") || (x.wearKm || 0) - (y.wearKm || 0);
+  for (let i = 0; i < prefs.length; i++) {
+    /* ausdrücklich freigegebene Schuhe einer anderen Rolle laufen in der ersten Stufe mit */
+    const c = pool.filter(s => s.role === roles[i] || (i === 0 && !roles.includes(s.role)));
+    if (c.length) return c.sort(byRot)[0];
+  }
+  if (pool.length) return pool.sort(byRot)[0];
+  const rest = all.filter(s => s.role !== "race");
+  return rest.sort(byRot)[0] || null;
 }
 /* Verschleißfaktor: Tempo, Bergab und Trail nutzen die Dämpfung stärker ab, Laufband schont */
 function wearFactor(a, kind) {
@@ -4758,7 +4783,7 @@ function shoeCalc() {
   runs.forEach(a => {
     const kind = runKind(a); const o = S.shoeRuns[a.label];
     const dayPick = S.shoeDays[a.date] && S.shoes[S.shoeDays[a.date]] ? S.shoes[S.shoeDays[a.date]] : null;
-    let s = o && o.shoe && S.shoes[o.shoe] ? S.shoes[o.shoe] : o && o.shoe === "none" ? null : dayPick || pickShoe(kind, a.date, lastUse, Object.values(S.shoes));
+    let s = o && o.shoe && S.shoes[o.shoe] ? S.shoes[o.shoe] : o && o.shoe === "none" ? null : dayPick || pickShoe(kind, a.date, lastUse, Object.values(S.shoes), a.dist);
     if (s && (s.since || "0000") > a.date && !(o && o.shoe) && !dayPick) s = null;
     assign[a.label] = {shoe: s ? s.id : null, kind, manual: !!(o && o.shoe), day: !!dayPick && !(o && o.shoe)};
     if (!s) return;
@@ -4795,7 +4820,7 @@ function shoePlanAhead(calc, days) {
     const p = S.plan[d];
     if (!race && (!p || p.type === "rest" || p.type === "cross")) continue;
     const kind = race ? "race" : p.type === "race" ? "race" : p.type === "quality" ? "quality" : p.type === "long" || (p.km || 0) >= 18 ? "long" : "easy";
-    const auto = pickShoe(kind, d, lastUse); const chosen = S.shoeDays[d] && S.shoes[S.shoeDays[d]];
+    const auto = pickShoe(kind, d, lastUse, null, race ? race.dist : p && p.km); const chosen = S.shoeDays[d] && S.shoes[S.shoeDays[d]];
     const s = chosen || auto; if (s) lastUse[s.id] = d;
     const x = s && calc.st[s.id]; const km = race ? race.dist : p.km || 0;
     let warn = "";
@@ -4831,7 +4856,7 @@ function shoeHints(calc) {
     }
   });
   if (nr) {
-    const rs = pickShoe("race", nr.date, calc.lastUse);
+    const rs = pickShoe("race", nr.date, calc.lastUse, null, nr.dist);
     if (!rs) H.push({lvl: "warn", t: `Für ${shortRace(nr)} ist noch kein Schuh hinterlegt.`, s: "Lege einen Schuh mit der Rolle „Rennen“ an."});
     else { const x = calc.st[rs.id]; if (x.rest < nr.dist + 30) H.push({lvl: "bad", t: `${shoeName(rs)} reicht für ${shortRace(nr)} kaum: noch ${nf(Math.max(0, x.rest))} km.`, s: `Neuen Rennschuh bis ${dYr(addDays(nr.date, -21))} besorgen und einlaufen.`});
       else if (x.total < 20 && daysBetween(TODAY, nr.date) <= 21) H.push({lvl: "warn", t: `${shoeName(rs)} ist erst ${nf(x.total)} km gelaufen.`, s: "Vor dem Rennen 30–50 km einlaufen, am besten in einer Tempoeinheit."}); }
@@ -4866,7 +4891,7 @@ function renderShoes() {
   const act = activeShoes().sort((a, b) => Object.keys(SHOE_ROLE).indexOf(a.role) - Object.keys(SHOE_ROLE).indexOf(b.role));
   const hints = shoeHints(calc); const ahead = shoePlanAhead(calc, 10);
   const races = Object.values(S.races).filter(r => isUpcoming(r) && r.date > addDays(TODAY, 9)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3)
-    .map(r => ({d: r.date, title: r.name, kind: "race", km: r.dist, shoe: pickShoe("race", r.date, calc.lastUse), race: true}));
+    .map(r => ({d: r.date, title: r.name, kind: "race", km: r.dist, shoe: pickShoe("race", r.date, calc.lastUse, null, r.dist), race: true}));
   const rows = ahead.concat(races);
   const retired = all.filter(s => s.status === "retired");
   // Lieblingsmodelle: nach Modell gruppiert
@@ -4918,6 +4943,17 @@ $("view-schuhe").addEventListener("click", async ev => {
   const x = t.closest("[data-shretire]"); if (x) { openShoeForm(x.dataset.shretire, true); return; }
   const b = t.closest("[data-shback]"); if (b) { const s = S.shoes[b.dataset.shback]; const d = {...s, status: "active"}; delete d.retiredAt; delete d.id; try { await S.db.collection("shoes").doc(s.id).set(d); S.shoes[s.id] = {id: s.id, ...d}; } catch {} renderShoes(); }
 });
+/* Nutzung im Formular: Schnellwahl und Vorgabe bei Rollenwechsel (solange nichts von Hand angehakt wurde) */
+function setShoeUse(list) { $("shoeSheet").querySelectorAll("[data-sfuse]").forEach(x => x.checked = list.includes(x.dataset.sfuse)); }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-sfuseset]"); if (!b) return;
+  const m = b.dataset.sfuseset; S.shoeEdit && (S.shoeEdit.useTouched = true);
+  setShoeUse(m === "race" ? ["raceS", "raceL"] : m === "key" ? ["raceS", "raceL", "quality"] : shoeUseDefault($("sf-role").value));
+});
+document.addEventListener("change", ev => {
+  if (ev.target.closest("[data-sfuse]")) { if (S.shoeEdit) S.shoeEdit.useTouched = true; return; }
+  if (ev.target.id === "sf-role" && S.shoeEdit && !S.shoeEdit.useTouched && !(S.shoeEdit.id && Array.isArray(S.shoes[S.shoeEdit.id].use))) setShoeUse(shoeUseDefault(ev.target.value));
+});
 /* Formular zum Anlegen, Bearbeiten und Ausmustern */
 function openShoeForm(id, retire) {
   const s = id ? S.shoes[id] : {role: "daily", since: TODAY, startKm: 0};
@@ -4938,7 +4974,7 @@ function openShoeForm(id, retire) {
       <label>Preis in €<input id="sf-price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(s.price || "")}"></label>
       <label>Gekauft am<input id="sf-bought" type="date" value="${esc(s.bought || "")}"></label>
       <label class="sf-ck"><input id="sf-carbon" type="checkbox"${s.carbon ? " checked" : ""}> Carbon-Platte</label>
-      <label>Rennschuh nutzen für${sel("raceUse", s.raceUse || "race", {race: "nur Rennen", key: "Rennen und Schlüsseleinheiten"})}</label>
+      <fieldset class="sf-use"><legend>Vorschlagen für</legend>${Object.entries(SHOE_USE).map(([k, l]) => `<label class="sf-ck"><input type="checkbox" data-sfuse="${k}"${shoeUse(s).includes(k) ? " checked" : ""}> ${l}</label>`).join("")}<span class="sf-use-q"><button class="btn link" type="button" data-sfuseset="race">Nur Rennen</button><button class="btn link" type="button" data-sfuseset="key">Rennen + Schlüssel</button><button class="btn link" type="button" data-sfuseset="def">Wie Rolle</button></span></fieldset>
     </div>
     <p class="note">„Im Einsatz seit“ ist der erste Einsatz: Läufe ab dann ordnet die App dem Schuh zu (Statistik, Rotation). Zum km-Stand kommen nur Läufe nach „km-Stand vom“ dazu, nichts wird doppelt gezählt. „km-Stand vom“ leer lassen, wenn der km-Stand die Kilometer vor dem Ersteinsatz meint. Grenze leer = Richtwert der Rolle (Alltag 700, Tempo 600, Carbon/Rennen 400, Trail 800 km).</p>
     ${id ? `<div class="actions"><button class="btn ghost del" type="button" data-sfdel>Schuh löschen</button></div>` : ""}`}
@@ -4964,7 +5000,8 @@ $("shoeBg").addEventListener("click", async ev => {
   else {
     const old = ed.id ? S.shoes[ed.id] : {status: "active"};
     d = {...old, name: v("name"), brand: v("brand"), model: v("model"), role: v("role"), since: v("since") || TODAY,
-      startKm: Math.max(0, Math.round((+String(v("startKm")).replace(",", ".") || 0) * 100) / 100), kmAt: v("kmAt") || null, maxKm: +v("maxKm") || null, price: +v("price") || null, bought: v("bought") || null, carbon: v("carbon"), raceUse: v("raceUse")};
+      startKm: Math.max(0, Math.round((+String(v("startKm")).replace(",", ".") || 0) * 100) / 100), kmAt: v("kmAt") || null, maxKm: +v("maxKm") || null, price: +v("price") || null, bought: v("bought") || null, carbon: v("carbon"), use: [...$("shoeSheet").querySelectorAll("[data-sfuse]")].filter(x => x.checked).map(x => x.dataset.sfuse)};
+    delete d.raceUse;
     /* Stichtag unverändert: genauen Zeitpunkt (Coros-Liste) behalten, sonst gilt das Tagesende */
     d.kmTs = d.kmAt && d.kmAt === ed.kmAt && old.source === "coros-liste" && (+old.startKm || 0) === d.startKm ? (old.kmTs || SHOE_KM_TS) : null; d.kmEdited = true;
     if (!d.name && !d.model) { $("sfMsg").textContent = "Bitte einen Namen oder ein Modell eintragen."; return; }
@@ -5025,13 +5062,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("askBg"
 function shoeAuto(day, w) {
   const calc = S._shoeCalc || shoeCalc();
   const kind = w.type === "race" ? "race" : w.type === "quality" ? "quality" : w.type === "long" || (w.km || 0) >= 18 ? "long" : "easy";
-  return pickShoe(kind, day, calc.lastUse);
+  return pickShoe(kind, day, calc.lastUse, null, w.km);
 }
 function shoeHintFor(day, w) {
   if (!activeShoes().length) return "";
   const calc = S._shoeCalc || shoeCalc();
   const kind = w.type === "race" ? "race" : w.type === "quality" ? "quality" : w.type === "long" || (w.km || 0) >= 18 ? "long" : "easy";
-  const s = (S.shoeDays[day] && S.shoes[S.shoeDays[day]]) || pickShoe(kind, day, calc.lastUse); if (!s) return "";
+  const s = (S.shoeDays[day] && S.shoes[S.shoeDays[day]]) || pickShoe(kind, day, calc.lastUse, null, w.km); if (!s) return "";
   const x = calc.st[s.id];
   return `${shoeName(s)}${x && x.rest < (w.km || 0) + (kind === "race" ? 30 : 0) ? ` (nur noch ${nf(Math.max(0, x.rest))} km)` : ""}`;
 }
