@@ -4313,12 +4313,23 @@ const SHOE_SEED = [
   ["Pro 4", "adidas", "Adizero Adios Pro 4", "race", 151.44, 500, true], ["Agravic Speed", "adidas", "Terrex Agravic Speed", "trail", 166.31, 700],
   ["Glideride 2", "ASICS", "Glideride 2", "long", 828.82, 1000], ["Rebel V4", "New Balance", "FuelCell Rebel v4", "daily", 843.68, 700],
   ["Fuji Lite 2", "ASICS", "Fuji Lite 2", "trail", 43.54, null], ["Peregrine 12", "Saucony", "Peregrine 12", "trail", 137.29, null]];
+/* km-Stand: startKm ist der Stand am Tag kmAt (bei der Coros-Liste zum Zeitpunkt kmTs, Sekunden). Nur Läufe danach kommen dazu;
+   ältere Läufe ab „Im Einsatz seit“ werden zugeordnet (Statistik, Rotation), aber nicht doppelt gezählt. Ohne kmAt gilt startKm als Stand vor dem ersten Einsatz. */
+const SHOE_KM_TS = Date.parse("2026-12-12T15:13:00+01:00") / 1000;
+const shoeKmAt = s => s.kmAt || (s.source === "coros-liste" && !s.kmEdited ? "2026-12-12" : "");
+function shoeKmFrom(s) {
+  if (s.kmTs) return s.kmTs;
+  if (!s.kmAt && !s.kmEdited && s.source === "coros-liste") return SHOE_KM_TS;
+  if (s.kmAt) return Date.parse(s.kmAt + "T23:59:59") / 1000;
+  return Date.parse((s.since || "1970-01-01") + "T00:00:00") / 1000 - 1;
+}
+const runSec = a => (a.start > 1e11 ? a.start / 1000 : a.start) || Date.parse(a.date + "T12:00:00") / 1000;
 async function seedShoes(btn) {
   if (!S.db || Object.keys(S.shoes).length) return; btn.disabled = true; btn.textContent = "Lege Schuhe an …";
   try {
     for (let i = 0; i < SHOE_SEED.length; i++) {
       const [name, brand, model, role, km, max, carbon] = SHOE_SEED[i]; const id = "c" + pad(i + 1);
-      const d = {name, brand, model, role, startKm: km, since: "2026-12-12", status: "active", source: "coros-liste"};
+      const d = {name, brand, model, role, startKm: km, kmAt: "2026-12-12", kmTs: SHOE_KM_TS, since: "2026-12-12", status: "active", source: "coros-liste"};
       if (max) d.maxKm = max; if (carbon) d.carbon = true; if (role === "race") d.raceUse = "race"; if (!brand) delete d.brand;
       await S.db.collection("shoes").doc(id).set(d); S.shoes[id] = {id, ...d};
     }
@@ -4376,7 +4387,7 @@ function wearFactor(a, kind) {
 function shoeCalc() {
   const runs = allActs().filter(isShoeRun).sort((a, b) => a.start - b.start);
   S._easyMed = median(runs.filter(a => a.pace && a.dist >= 5 && a.sport !== 101).map(a => a.pace));
-  const st = {}; Object.values(S.shoes).forEach(s => st[s.id] = {runs: [], km: 0, wear: 0, last: null, pain: 0, kinds: {}});
+  const st = {}; Object.values(S.shoes).forEach(s => st[s.id] = {runs: [], km: 0, kmAll: 0, wear: 0, last: null, pain: 0, kinds: {}, from: shoeKmFrom(s)});
   const lastUse = {}; const assign = {};
   runs.forEach(a => {
     const kind = runKind(a); const o = S.shoeRuns[a.label];
@@ -4386,7 +4397,7 @@ function shoeCalc() {
     assign[a.label] = {shoe: s ? s.id : null, kind, manual: !!(o && o.shoe), day: !!dayPick && !(o && o.shoe)};
     if (!s) return;
     const x = st[s.id]; const f = wearFactor(a, kind);
-    x.runs.push(a); x.km += a.dist; x.wear += a.dist * f; x.last = a.date; lastUse[s.id] = a.date;
+    x.runs.push(a); x.kmAll += a.dist; if (runSec(a) > x.from) { x.km += a.dist; x.wear += a.dist * f; } x.last = a.date; lastUse[s.id] = a.date;
     x.kinds[kind] = (x.kinds[kind] || 0) + a.dist; if (o && o.pain) x.pain++;
   });
   Object.values(S.shoes).forEach(s => {
@@ -4463,7 +4474,7 @@ function shoeHints(calc) {
 }
 function shoeCard(s, x) {
   const pct = Math.min(1, x.wearTotal / x.max); const col = pct >= 1 ? "var(--bad)" : pct >= .8 ? "var(--warn)" : "var(--good)";
-  const kinds = Object.entries(x.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KIND_LABEL[k]} ${nf(v / Math.max(1, x.km) * 100)} %`).join(" · ");
+  const kinds = Object.entries(x.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KIND_LABEL[k]} ${nf(v / Math.max(1, x.kmAll) * 100)} %`).join(" · ");
   return `<article class="panel shoe${s.status === "retired" ? " retired" : ""}">
     <div class="sh-top"><div><div class="eyebrow">${esc(SHOE_ROLE[s.role] || "")}${s.carbon ? ` · <span class="pill info">Carbon</span>` : ""}${s.status === "retired" ? ` · <span class="pill neutral">ausgemustert</span>` : ""}</div><h3>${esc(shoeName(s))}</h3>${s.name && shoeModel(s) !== s.name ? `<div class="small muted">${esc(shoeModel(s))}</div>` : ""}</div>
       <div class="sh-km"><b class="num">${nf(x.total)}</b><small>km</small></div></div>
@@ -4541,7 +4552,7 @@ $("view-schuhe").addEventListener("click", async ev => {
 /* Formular zum Anlegen, Bearbeiten und Ausmustern */
 function openShoeForm(id, retire) {
   const s = id ? S.shoes[id] : {role: "daily", since: TODAY, startKm: 0};
-  S.shoeEdit = {id, retire: !!retire};
+  S.shoeEdit = {id, retire: !!retire, kmAt: shoeKmAt(s)};
   const sel = (n, v, o) => `<select id="sf-${n}">${Object.entries(o).map(([k, l]) => `<option value="${k}"${String(v) === k ? " selected" : ""}>${l}</option>`).join("")}</select>`;
   $("shoeSheet").innerHTML = `<div class="sh-bar"><h2 id="sfTitle">${retire ? "Schuh ausmustern" : id ? "Schuh bearbeiten" : "Schuh hinzufügen"}</h2><div class="sh-bar-b"><button class="btn primary" type="button" data-sfsave>${retire ? "Ausmustern" : "Speichern"}</button><button class="iconbtn" type="button" data-sffull aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="iconbtn" type="button" data-sfx aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
     ${retire ? `<p class="note">${esc(shoeName(s))} wird ausgemustert. Läufe ab dem Datum werden ihm nicht mehr zugeordnet; die Historie bleibt erhalten.</p>
@@ -4551,14 +4562,15 @@ function openShoeForm(id, retire) {
       <label>Marke<input id="sf-brand" value="${esc(s.brand || "")}" placeholder="z. B. Nike" maxlength="40"></label>
       <label>Modell<input id="sf-model" value="${esc(s.model || "")}" placeholder="z. B. Pegasus 41" maxlength="60"></label>
       <label>Rolle${sel("role", s.role, SHOE_ROLE)}</label>
-      <label>Im Einsatz seit<input id="sf-since" type="date" value="${esc(s.since || TODAY)}"></label>
-      <label>km vor diesem Datum<input id="sf-startKm" type="number" min="0" step="1" inputmode="numeric" value="${+s.startKm || 0}"></label>
+      <label>Im Einsatz seit (Ersteinsatz)<input id="sf-since" type="date" value="${esc(s.since || TODAY)}"></label>
+      <label>km-Stand<input id="sf-startKm" type="number" min="0" step="0.01" inputmode="decimal" value="${+s.startKm || 0}"></label>
+      <label>km-Stand vom<input id="sf-kmAt" type="date" value="${esc(shoeKmAt(s))}"></label>
       <label>Grenze in km<input id="sf-maxKm" type="number" min="100" step="10" inputmode="numeric" value="${esc(s.maxKm || "")}" placeholder="${SHOE_MAX[s.role] || 700}"></label>
       <label>Preis in €<input id="sf-price" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.price || "")}"></label>
       <label class="sf-ck"><input id="sf-carbon" type="checkbox"${s.carbon ? " checked" : ""}> Carbon-Platte</label>
       <label>Rennschuh nutzen für${sel("raceUse", s.raceUse || "race", {race: "nur Rennen", key: "Rennen und Schlüsseleinheiten"})}</label>
     </div>
-    <p class="note">„Im Einsatz seit“ früher setzen, wenn die App ältere Läufe (bis 1. Januar) diesem Schuh zuordnen soll; dann bei „km vor diesem Datum“ nur die Kilometer davor eintragen. Grenze leer = Richtwert der Rolle (Alltag 700, Tempo 600, Carbon/Rennen 400, Trail 800 km).</p>
+    <p class="note">„Im Einsatz seit“ ist der erste Einsatz: Läufe ab dann ordnet die App dem Schuh zu (Statistik, Rotation). Zum km-Stand kommen nur Läufe nach „km-Stand vom“ dazu, nichts wird doppelt gezählt. „km-Stand vom“ leer lassen, wenn der km-Stand die Kilometer vor dem Ersteinsatz meint. Grenze leer = Richtwert der Rolle (Alltag 700, Tempo 600, Carbon/Rennen 400, Trail 800 km).</p>
     ${id ? `<div class="actions"><button class="btn ghost del" type="button" data-sfdel>Schuh löschen</button></div>` : ""}`}
     <p class="small" id="sfMsg" role="status"></p>`;
   $("shoeBg").hidden = false;
@@ -4580,8 +4592,11 @@ $("shoeBg").addEventListener("click", async ev => {
   let d;
   if (ed.retire) d = {...S.shoes[ed.id], status: "retired", retiredAt: v("retiredAt") || TODAY, rating: v("rating") ? +v("rating") : null};
   else {
-    d = {...(ed.id ? S.shoes[ed.id] : {status: "active"}), name: v("name"), brand: v("brand"), model: v("model"), role: v("role"), since: v("since") || TODAY,
-      startKm: Math.max(0, +v("startKm") || 0), maxKm: +v("maxKm") || null, price: +v("price") || null, carbon: v("carbon"), raceUse: v("raceUse")};
+    const old = ed.id ? S.shoes[ed.id] : {status: "active"};
+    d = {...old, name: v("name"), brand: v("brand"), model: v("model"), role: v("role"), since: v("since") || TODAY,
+      startKm: Math.max(0, Math.round((+String(v("startKm")).replace(",", ".") || 0) * 100) / 100), kmAt: v("kmAt") || null, maxKm: +v("maxKm") || null, price: +v("price") || null, carbon: v("carbon"), raceUse: v("raceUse")};
+    /* Stichtag unverändert: genauen Zeitpunkt (Coros-Liste) behalten, sonst gilt das Tagesende */
+    d.kmTs = d.kmAt && d.kmAt === ed.kmAt && old.source === "coros-liste" && (+old.startKm || 0) === d.startKm ? (old.kmTs || SHOE_KM_TS) : null; d.kmEdited = true;
     if (!d.name && !d.model) { $("sfMsg").textContent = "Bitte einen Namen oder ein Modell eintragen."; return; }
   }
   delete d.id; delete d.wearKm; Object.keys(d).forEach(k => { if (d[k] === null || d[k] === "" || d[k] === undefined) delete d[k]; });
