@@ -2,13 +2,17 @@
 
 Lauf-Dashboard als Claude-Artefakt: https://claude.ai/artifact/Si9LrtxufGk51tpDwVEijX
 
-Stand im Repository = veröffentlichte Artefakt-Version 34 (`1795913053-bfab`, 29.11.2026): UI/UX-Verbesserungen (Kontrast heller Modus, Tastatur in Fenstern, Tippflächen 44 px, Schrift mind. 12 px, Screenreader); Rennergebnisse nach Rückfrage mit Vergleichen und KI-Rennanalyse; Zurück-Taste schließt erst Fenster, dann vorheriger Reiter.
+Stand im Repository = veröffentlichte Artefakt-Version 35 (`1797085356-a296`, 12.12.2026): Morgenbericht und Tagesvorschlag mit „Auf die Uhr“ auf „Heute“, Bestleistungen (1 km bis Marathon) und Jahresrückblick in „Aktivitäten“, Rennbereitschaft in Prozent bei den Rennen, neuer Reiter „Schuhe“ (Verwaltung, automatische Zuordnung, Abfrage vor dem Lauf, Nachfrage beim Start, gewichtete Abnutzung, Rest-km, Rotation, Rennschuh-Schutz, Ersatz-Planung, Leistung je Schuh, Beschwerden, Kosten/km, Lieblingsmodelle).
+
+Neue Sammlungen im Datenspeicher: `efforts` (Bestwerte und Split-Summen je Lauf, Schlüssel LabelId), `shoes`, `shoeRuns` (manuelle Zuordnung und Beschwerden je Lauf), `shoeDays` (Schuhwahl vor dem Lauf je Datum); Jahresfazit in `reviews` unter `year-JJJJ`. Coros liefert Schuhe über den Konnektor nicht; der Startbestand stammt aus Screenshots der Coros-Schuhliste vom 12.12.2026 (Knopf „aus deiner Coros-Liste übernehmen“).
+
+Veröffentlicht wird mit dem Publish-Gerüst (erste Zeile `<!doctype html>…<body>` und am Ende `</body></html>`) vor bzw. nach dem Inhalt von `index.html`; so ergibt der Stand von Version 34 byte-genau die damalige Live-Datei.
 
 Herkunft: Export aus `fm71983-collab/claude-verbrauch`, Branch `ccr-3bbca5d6-a27vf2`; die drei Commits wurden mit `git am` samt Verlauf übernommen.
 
 ## Dateien
 
-- `index.html` – die Hauptseite (Quelltext ohne das beim Veröffentlichen ergänzte HTML-Gerüst). Ansichten: Heute, Aktivitäten, Plan, Rennen, RunPotential.
+- `index.html` – die Hauptseite (Quelltext ohne das beim Veröffentlichen ergänzte HTML-Gerüst). Ansichten: Heute, Aktivitäten, Plan, Rennen, Schuhe, RunPotential.
 - `runpotential/index.html` – eigenständige Unterseite, wird in der Ansicht „RunPotential“ per `<iframe>` geladen.
 - `capabilities.json` – die beim Veröffentlichen hinterlegten Fähigkeiten: `db`, `user`, `sample` sowie MCP-Zugriff auf Coros (Aktivitäten, Schlaf, HRV, Erholung, Trainingsplan, Workouts anlegen) und Parallel Search (`web_search`, `web_fetch`).
 - `docs/LIESMICH-Entscheidungen.md` – Entscheidungen und Verlauf der bisherigen Sitzung.
