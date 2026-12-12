@@ -1009,6 +1009,42 @@ details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
 /* Kopf: feine Trennlinie mit Verlauf statt harter Kante */
 :root[data-skin="pro"] .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 90%,transparent) 20%,color-mix(in srgb,var(--line) 90%,transparent) 80%,transparent);pointer-events:none}
 :root[data-skin="pro"] .tabs{margin-bottom:14px}
+
+/* Schuhkarten kompakt (v39): schmaler Balken, Kennzahlen als Raster, Aktionen als Symbole; am Handy zwei pro Zeile */
+.shoe{gap:4px}
+.sh-top{gap:8px}.sh-name{min-width:0}.sh-name h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-model{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-km b{font-size:26px}
+.sh-meter{height:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;margin:8px 0 2px}
+.sh-meter span{display:block;height:100%;border-radius:99px}
+.sh-wear{font-size:12.5px;line-height:1.35}
+.sh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.sh-stats div{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:10px;padding:6px 8px;min-width:0}
+.sh-stats span{display:block;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.sh-stats b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sh-stats b small{font-size:10.5px;color:var(--muted);font-weight:500}
+.sh-kinds{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.sh-act{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;min-height:36px}
+.sh-act:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.sh-act svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shoe.open{grid-column:1/-1}
+@media(max-width:720px){
+  .shoes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .shoe.panel{padding:11px 11px 10px;border-radius:16px}
+  .shoe .eyebrow{font-size:10px;letter-spacing:.06em}
+  .sh-name h3{font-size:14px}
+  .sh-model{font-size:11px}
+  .sh-km b{font-size:19px}.sh-km small{font-size:10.5px}
+  .sh-meter{height:4px;margin:6px 0 2px}
+  .sh-wear{font-size:11px}.sh-wear .sh-end{display:none}
+  .sh-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:4px}
+  .sh-stats div{padding:4px 6px;border-radius:8px}
+  .sh-stats span{font-size:9.5px}.sh-stats b{font-size:12.5px}
+  .sh-kinds{font-size:10.5px}
+  .sh-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}
+  .sh-act{justify-content:center;padding:0;min-height:40px}
+  .sh-act span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
 </style>
 
 <!-- Startsequenz (4 s) -->
@@ -4747,16 +4783,19 @@ function shoeHints(calc) {
 function shoeCard(s, x) {
   const pct = Math.min(1, x.wearTotal / x.max); const col = pct >= 1 ? "var(--bad)" : pct >= .8 ? "var(--warn)" : "var(--good)";
   const kinds = Object.entries(x.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KIND_LABEL[k]} ${nf(v / Math.max(1, x.kmAll) * 100)} %`).join(" · ");
-  return `<article class="panel shoe${s.status === "retired" ? " retired" : ""}">
-    <div class="sh-top"><div><div class="eyebrow">${esc(SHOE_ROLE[s.role] || "")}${s.carbon ? ` · <span class="pill info">Carbon</span>` : ""}${s.status === "retired" ? ` · <span class="pill neutral">ausgemustert</span>` : ""}</div><h3>${esc(shoeName(s))}</h3>${s.name && shoeModel(s) !== s.name ? `<div class="small muted">${esc(shoeModel(s))}</div>` : ""}</div>
+  const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const act = (attr, d, label) => `<button class="sh-act" type="button" ${attr}="${esc(s.id)}" aria-label="${label}" title="${label}">${ic(d)}<span>${label}</span></button>`;
+  const open = S.shoeOpen === s.id;
+  return `<article class="panel shoe${s.status === "retired" ? " retired" : ""}${open ? " open" : ""}">
+    <div class="sh-top"><div class="sh-name"><div class="eyebrow">${esc(SHOE_ROLE[s.role] || "")}${s.carbon ? ` · <span class="pill info">Carbon</span>` : ""}${s.status === "retired" ? ` · <span class="pill neutral">aus</span>` : ""}</div><h3>${esc(shoeName(s))}</h3>${s.name && shoeModel(s) !== s.name ? `<div class="sh-model">${esc(shoeModel(s))}</div>` : ""}</div>
       <div class="sh-km"><b class="num">${nf(x.total)}</b><small>km</small></div></div>
-    <div class="meter" style="margin:10px 0 4px"><span style="width:${Math.max(2, pct * 100).toFixed(0)}%;background:${col}"></span></div>
-    <div class="small muted">${nf(x.wearTotal)} von ${nf(x.max)} km Abnutzung (gewichtet) · <b style="color:${col}">${x.rest > 0 ? `noch ${nf(x.rest)} km` : s.maxKm ? "Grenze erreicht" : "über dem Richtwert"}</b>${x.endDate && s.status !== "retired" ? ` · verbraucht ca. ${dShort(x.endDate)}${x.endDate.slice(0, 4)}` : ""}</div>
-    <dl class="kv sh-kv"><dt>Läufe</dt><dd>${x.runs.length}${x.perWeek ? ` <small>${nf(x.perWeek, 1)}/Woche</small>` : ""}</dd><dt>Ø Pace</dt><dd>${x.pace ? fmtP(x.pace) + "/km" : "–"}</dd><dt>Zuletzt</dt><dd>${x.last ? dShort(x.last) : "–"}</dd><dt>Kosten/km</dt><dd>${x.costKm != null ? nf(x.costKm, 2) + " €" : "–"}</dd></dl>
-    ${kinds ? `<div class="small muted">${kinds}</div>` : ""}
-    ${x.pain ? `<div class="small" style="color:var(--warn);margin-top:4px">${x.pain} ${x.pain === 1 ? "Lauf" : "Läufe"} mit Beschwerden</div>` : ""}
-    <div class="ractions"><button class="btn link" type="button" data-shedit="${esc(s.id)}">Bearbeiten</button><button class="btn link" type="button" data-shruns="${esc(s.id)}">${S.shoeOpen === s.id ? "Läufe zu" : "Läufe"}</button>${s.status === "retired" ? `<button class="btn link" type="button" data-shback="${esc(s.id)}">Reaktivieren</button>` : `<button class="btn link" type="button" data-shretire="${esc(s.id)}">Ausmustern</button>`}</div>
-    ${S.shoeOpen === s.id ? `<div class="sh-runs">${x.runs.slice(-15).reverse().map(a => `<div><span>${dShort(a.date)} ${esc(a.title || a.name)}</span><span class="mono small">${km1(a.dist)} km${a.pace ? ` · ${fmtP(a.pace)}` : ""}${S.shoeRuns[a.label] && S.shoeRuns[a.label].pain ? ` · ⚠ ${PAIN[S.shoeRuns[a.label].pain]}` : ""}</span></div>`).join("") || `<div class="small muted">Noch keine Läufe.</div>`}</div>` : ""}
+    <div class="sh-meter" role="img" aria-label="Abnutzung ${nf(pct * 100)} Prozent"><span style="width:${Math.max(2, pct * 100).toFixed(0)}%;background:${col}"></span></div>
+    <div class="sh-wear"><b style="color:${col}">${x.rest > 0 ? `noch ${nf(x.rest)} km` : s.maxKm ? "Grenze erreicht" : "über Richtwert"}</b><span class="muted"> · ${nf(x.wearTotal)}/${nf(x.max)} km gewichtet</span>${x.endDate && s.status !== "retired" ? `<span class="muted sh-end"> · bis ca. ${dShort(x.endDate)}${x.endDate.slice(2, 4)}</span>` : ""}</div>
+    <div class="sh-stats"><div><span>Läufe</span><b class="num">${x.runs.length}${x.perWeek ? `<small> ${nf(x.perWeek, 1)}/Wo</small>` : ""}</b></div><div><span>Ø Pace</span><b class="num">${x.pace ? fmtP(x.pace) : "–"}</b></div><div><span>Zuletzt</span><b class="num">${x.last ? dShort(x.last) : "–"}</b></div><div><span>€/km</span><b class="num">${x.costKm != null ? nf(x.costKm, 2) : "–"}</b></div></div>
+    ${kinds ? `<div class="sh-kinds">${kinds}</div>` : ""}
+    ${x.pain ? `<div class="small" style="color:var(--warn)">${x.pain} ${x.pain === 1 ? "Lauf" : "Läufe"} mit Beschwerden</div>` : ""}
+    <div class="sh-acts">${act("data-shedit", "M4 20h4L19 9l-4-4L4 16zM14 6l4 4", "Bearbeiten")}${act("data-shruns", "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", open ? "Läufe zu" : "Läufe")}${s.status === "retired" ? act("data-shback", "M4 12a8 8 0 1 0 3-6.2M4 4v5h5", "Reaktivieren") : act("data-shretire", "M4 7h16v13H4zM2 3h20v4H2zM10 11h4", "Ausmustern")}</div>
+    ${open ? `<div class="sh-runs">${x.runs.slice(-15).reverse().map(a => `<div><span>${dShort(a.date)} ${esc(a.title || a.name)}</span><span class="mono small">${km1(a.dist)} km${a.pace ? ` · ${fmtP(a.pace)}` : ""}${S.shoeRuns[a.label] && S.shoeRuns[a.label].pain ? ` · ⚠ ${PAIN[S.shoeRuns[a.label].pain]}` : ""}</span></div>`).join("") || `<div class="small muted">Noch keine Läufe.</div>`}</div>` : ""}
   </article>`;
 }
 function renderShoes() {
@@ -4944,7 +4983,7 @@ const TILE_PREV = n => n.id === "raceForm" || n.id === "raceCards" || n.classLis
 const TILE_NEXT = n => n.id === "actDetail";
 /* zusammengehörige Diagramme teilen sich eine Kachel */
 /* Hauptbereich je Reiter: bleibt unter den Kacheln sichtbar und nutzt den restlichen Platz */
-const TILE_MAIN = {aktivitaeten: "#actDetail, #actTable, .acts", plan: "#weekGrid", rennen: "#raceCards", schuhe: ".shoes, [data-shseed]"};
+const TILE_MAIN = {aktivitaeten: "#actDetail, #actTable, .acts", plan: "#weekGrid", rennen: "#raceCards", schuhe: ".shoes:not(.panel .shoes), [data-shseed]"};
 const TILE_MERGE = n => n.querySelector("#hrvChart, #rhrChart, #sleepChart") ? "erholung" : n.querySelector("#loadChart, #volChart") ? "belastung" : "";
 const SEC = {groups: {}, open: null};
 /* kleine Verlaufslinie für Kacheln */
