@@ -4318,7 +4318,7 @@ async function seedShoes(btn) {
   try {
     for (let i = 0; i < SHOE_SEED.length; i++) {
       const [name, brand, model, role, km, max, carbon] = SHOE_SEED[i]; const id = "c" + pad(i + 1);
-      const d = {name, brand, model, role, startKm: km, since: "2026-12-12", status: "active", source: "coros-liste"};
+      const d = {name, brand, model, role, startKm: km, kmAsOf: "2026-12-12", since: "2026-12-12", status: "active", source: "coros-liste"};
       if (max) d.maxKm = max; if (carbon) d.carbon = true; if (role === "race") d.raceUse = "race"; if (!brand) delete d.brand;
       await S.db.collection("shoes").doc(id).set(d); S.shoes[id] = {id, ...d};
     }
@@ -4338,6 +4338,9 @@ async function loadShoes() {
 }
 const shoeName = s => s ? (s.name || [s.brand, s.model].filter(Boolean).join(" ") || "Schuh") : "–";
 const shoeModel = s => [s.brand, s.model].filter(Boolean).join(" ").trim() || s.name || "";
+/* Stand der eingetragenen km: Läufe bis einschließlich zu diesem Tag stecken schon in startKm und werden nicht dazugezählt.
+   Importierte Coros-Schuhe: Stand der Coros-Liste (12.12.2026); sonst der Tag vor „Im Einsatz seit“. */
+const shoeKmAsOf = s => s.kmAsOf || (s.source === "coros-liste" ? "2026-12-12" : addDays(s.since || TODAY, -1));
 const activeShoes = () => Object.values(S.shoes).filter(s => s.status !== "retired");
 const isShoeRun = a => a.isRun && a.dist >= .5;
 function runKind(a) {
@@ -4386,7 +4389,8 @@ function shoeCalc() {
     assign[a.label] = {shoe: s ? s.id : null, kind, manual: !!(o && o.shoe), day: !!dayPick && !(o && o.shoe)};
     if (!s) return;
     const x = st[s.id]; const f = wearFactor(a, kind);
-    x.runs.push(a); x.km += a.dist; x.wear += a.dist * f; x.last = a.date; lastUse[s.id] = a.date;
+    x.runs.push(a); x.last = a.date; lastUse[s.id] = a.date;
+    if (a.date > shoeKmAsOf(s)) { x.km += a.dist; x.wear += a.dist * f; } else x.kmIncl = (x.kmIncl || 0) + a.dist;
     x.kinds[kind] = (x.kinds[kind] || 0) + a.dist; if (o && o.pain) x.pain++;
   });
   Object.values(S.shoes).forEach(s => {
@@ -4463,7 +4467,7 @@ function shoeHints(calc) {
 }
 function shoeCard(s, x) {
   const pct = Math.min(1, x.wearTotal / x.max); const col = pct >= 1 ? "var(--bad)" : pct >= .8 ? "var(--warn)" : "var(--good)";
-  const kinds = Object.entries(x.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KIND_LABEL[k]} ${nf(v / Math.max(1, x.km) * 100)} %`).join(" · ");
+  const kinds = Object.entries(x.kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${KIND_LABEL[k]} ${nf(v / Math.max(1, Object.values(x.kinds).reduce((t, n) => t + n, 0)) * 100)} %`).join(" · ");
   return `<article class="panel shoe${s.status === "retired" ? " retired" : ""}">
     <div class="sh-top"><div><div class="eyebrow">${esc(SHOE_ROLE[s.role] || "")}${s.carbon ? ` · <span class="pill info">Carbon</span>` : ""}${s.status === "retired" ? ` · <span class="pill neutral">ausgemustert</span>` : ""}</div><h3>${esc(shoeName(s))}</h3>${s.name && shoeModel(s) !== s.name ? `<div class="small muted">${esc(shoeModel(s))}</div>` : ""}</div>
       <div class="sh-km"><b class="num">${nf(x.total)}</b><small>km</small></div></div>
@@ -4552,13 +4556,14 @@ function openShoeForm(id, retire) {
       <label>Modell<input id="sf-model" value="${esc(s.model || "")}" placeholder="z. B. Pegasus 41" maxlength="60"></label>
       <label>Rolle${sel("role", s.role, SHOE_ROLE)}</label>
       <label>Im Einsatz seit<input id="sf-since" type="date" value="${esc(s.since || TODAY)}"></label>
-      <label>km vor diesem Datum<input id="sf-startKm" type="number" min="0" step="1" inputmode="numeric" value="${+s.startKm || 0}"></label>
+      <label>Kilometerstand<input id="sf-startKm" type="number" min="0" step="1" inputmode="numeric" value="${+s.startKm || 0}"></label>
+      <label>Stand vom<input id="sf-kmAsOf" type="date" value="${esc(id ? shoeKmAsOf(s) : addDays(TODAY, -1))}"></label>
       <label>Grenze in km<input id="sf-maxKm" type="number" min="100" step="10" inputmode="numeric" value="${esc(s.maxKm || "")}" placeholder="${SHOE_MAX[s.role] || 700}"></label>
       <label>Preis in €<input id="sf-price" type="number" min="0" step="1" inputmode="decimal" value="${esc(s.price || "")}"></label>
       <label class="sf-ck"><input id="sf-carbon" type="checkbox"${s.carbon ? " checked" : ""}> Carbon-Platte</label>
       <label>Rennschuh nutzen für${sel("raceUse", s.raceUse || "race", {race: "nur Rennen", key: "Rennen und Schlüsseleinheiten"})}</label>
     </div>
-    <p class="note">„Im Einsatz seit“ früher setzen, wenn die App ältere Läufe (bis 1. Januar) diesem Schuh zuordnen soll; dann bei „km vor diesem Datum“ nur die Kilometer davor eintragen. Grenze leer = Richtwert der Rolle (Alltag 700, Tempo 600, Carbon/Rennen 400, Trail 800 km).</p>
+    <p class="note">Kilometerstand = so viele km hatte der Schuh am Tag „Stand vom“, zum Beispiel laut Coros-Schuhliste. Läufe bis zu diesem Tag sind darin enthalten und werden nicht doppelt gezählt; nur spätere Läufe kommen dazu. „Im Einsatz seit“ legt nur fest, ab wann die App dem Schuh Läufe für Verlauf, Statistik und Rotation zuordnet. Grenze leer = Richtwert der Rolle (Alltag 700, Tempo 600, Carbon/Rennen 400, Trail 800 km).</p>
     ${id ? `<div class="actions"><button class="btn ghost del" type="button" data-sfdel>Schuh löschen</button></div>` : ""}`}
     <p class="small" id="sfMsg" role="status"></p>`;
   $("shoeBg").hidden = false;
@@ -4581,7 +4586,7 @@ $("shoeBg").addEventListener("click", async ev => {
   if (ed.retire) d = {...S.shoes[ed.id], status: "retired", retiredAt: v("retiredAt") || TODAY, rating: v("rating") ? +v("rating") : null};
   else {
     d = {...(ed.id ? S.shoes[ed.id] : {status: "active"}), name: v("name"), brand: v("brand"), model: v("model"), role: v("role"), since: v("since") || TODAY,
-      startKm: Math.max(0, +v("startKm") || 0), maxKm: +v("maxKm") || null, price: +v("price") || null, carbon: v("carbon"), raceUse: v("raceUse")};
+      startKm: Math.max(0, +v("startKm") || 0), kmAsOf: v("kmAsOf") || addDays(v("since") || TODAY, -1), maxKm: +v("maxKm") || null, price: +v("price") || null, carbon: v("carbon"), raceUse: v("raceUse")};
     if (!d.name && !d.model) { $("sfMsg").textContent = "Bitte einen Namen oder ein Modell eintragen."; return; }
   }
   delete d.id; delete d.wearKm; Object.keys(d).forEach(k => { if (d[k] === null || d[k] === "" || d[k] === undefined) delete d[k]; });
