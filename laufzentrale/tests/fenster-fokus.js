@@ -1,7 +1,7 @@
 // Tastatur in Fenstern: Fokus hinein, Tab bleibt drin, Esc gibt Fokus an den Auslöser zurück.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:768}});
-await p.goto('http://localhost:8765/start.html');await p.evaluate(()=>localStorage.setItem("lz-settings",JSON.stringify({splash:false})));
+await p.goto('http://localhost:8765/start.html');await p.evaluate(()=>localStorage.setItem("lz-settings",JSON.stringify({splash:false,skinV:2,layout:"long"})));
 await p.goto('http://localhost:8765/race.html#heute');await p.waitForTimeout(2200);
 const inside=sel=>p.evaluate(s=>!!document.activeElement.closest(s),sel);
 for(const [name,open,box] of [["Einstellungen",async()=>{await p.focus('#settingsBtn');await p.keyboard.press('Enter')},"#settingsBg"],
