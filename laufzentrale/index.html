@@ -1112,6 +1112,11 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
 .sf-use .sf-ck{min-height:40px;font-size:13.5px}
 .sf-use-q{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 4px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 @media (max-width:640px){.sf-use{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-use .sf-ck{min-height:44px}}
+
+/* Schuh in den Aktivitätsdetails (v48) */
+.dm-shoe .v{font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-shoe select{width:100%;margin-top:6px;padding:5px 8px;font-size:13px}
+@media (max-width:640px){.dm-shoe select{min-height:40px;font-size:12.5px;padding:4px 6px}}
 </style>
 
 <!-- Startsequenz (4 s) -->
@@ -2416,6 +2421,23 @@ function driftOf(splits) {
   return (a - b) / a * 100;
 }
 function dm(l, v, u, s) { return `<div class="dm"><div class="l">${l}</div><div class="v num">${v}${u ? `<small>${u}</small>` : ""}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`; }
+/* Schuh der Einheit in den Kennzahlen: angezeigt und direkt änderbar (gleiche Speicherung wie im Reiter Schuhe) */
+function actShoeCell(a) {
+  if (!isShoeRun(a) || !Object.keys(S.shoes).length) return "";
+  const calc = S._shoeCalc || shoeCalc(); S._shoeCalc = calc;
+  const as = calc.assign[a.label] || {}; const o = S.shoeRuns[a.label] || {};
+  const cur = as.shoe && S.shoes[as.shoe];
+  const how = o.shoe === "none" ? "ohne Zuordnung" : as.manual ? "von dir zugeordnet" : as.day ? "vor dem Lauf gewählt" : "automatisch";
+  const opts = Object.values(S.shoes).filter(x => x.status !== "retired" || x.id === as.shoe);
+  return `<div class="dm dm-shoe" id="actShoe"><div class="l">Schuh</div><div class="v">${cur ? esc(shoeName(cur)) : "–"}</div><div class="s">${how}</div>
+    <label class="sr-only" for="ads-${esc(a.label)}">Schuh ändern</label><select id="ads-${esc(a.label)}" data-actshoe="${esc(a.label)}"><option value="">${as.shoe && !as.manual ? "Automatisch: " + esc(shoeName(S.shoes[as.shoe])) : "Automatisch"}</option>${opts.map(x => `<option value="${esc(x.id)}"${o.shoe === x.id ? " selected" : ""}>${esc(shoeName(x))}</option>`).join("")}<option value="none"${o.shoe === "none" ? " selected" : ""}>ohne Schuh-Zählung</option></select></div>`;
+}
+document.addEventListener("change", async ev => {
+  const sel = ev.target.closest("[data-actshoe]"); if (!sel) return;
+  const label = sel.dataset.actshoe; await saveShoeRun(label, {shoe: sel.value});
+  S._shoeCalc = shoeCalc(); const a = (S.records || []).find(x => x.label === label); const cell = $("actShoe");
+  if (a && cell) { cell.outerHTML = actShoeCell(a); const n = $("actShoe") && $("actShoe").querySelector("select"); if (n) softFocus(n); }
+});
 function renderActivityDetail(a, laps) {
   const box = $("actDetail");
   const splits = laps && laps.splits ? laps.splits.filter(s => s.km >= 0.3) : [];
@@ -2437,7 +2459,7 @@ function renderActivityDetail(a, laps) {
   const table = splits.length ? `<details style="margin-top:14px"><summary>Alle Splits als Tabelle</summary><div style="margin-top:8px"><table class="resp"><thead><tr><th>km</th><th class="n">Zeit</th>${isRun ? `<th class="n">Pace</th><th class="n">bereinigt</th>` : `<th class="n">km/h</th>`}<th class="n">Ø Puls</th><th class="n">max</th><th class="n">hoch</th><th class="n">runter</th>${isRun ? `<th class="n">spm</th>` : ""}</tr></thead><tbody>${splits.map((s, i) =>
     `<tr><td class="wide" data-l="km">km ${i + 1}${s.km < 0.99 ? ` <span class="muted small">(${nf(s.km * 1000)} m)</span>` : ""}</td><td class="n" data-l="Zeit">${fmtT(s.time)}</td>${isRun ? `<td class="n" data-l="Pace">${fmtP(s.pace)}</td><td class="n" data-l="bereinigt">${s.gap ? fmtP(s.gap) : "–"}</td>` : `<td class="n" data-l="km/h">${s.time ? nf(s.km / (s.time / 3600), 1) : "–"}</td>`}<td class="n" data-l="Ø Puls">${s.hr || "–"}</td><td class="n" data-l="max">${s.maxHr || "–"}</td><td class="n" data-l="hoch">${nf(s.up)}</td><td class="n" data-l="runter">${nf(s.down)}</td>${isRun ? `<td class="n" data-l="spm">${s.cad || "–"}</td>` : ""}</tr>`).join("")}</tbody></table></div></details>` : `<div class="skeleton">Keine Splits verfügbar.</div>`;
   const route = hasGps(a) ? `<div class="route"><div class="route-head"><div class="eyebrow">Strecke · Farbe = Pulszone</div><span class="small" id="routeLink"></span></div><div class="routemap" id="routeMap"><div class="skeleton" style="padding:16px">Lade Strecke …</div></div></div>` : "";
-  box.innerHTML = head + kv + route + simHtml + charts + table + `<div class="ai" id="aiRun" hidden></div>`; box._h = null;
+  box.innerHTML = head + kv.replace(/<\/div>\s*$/, actShoeCell(a) + "</div>") + route + simHtml + charts + table + `<div class="ai" id="aiRun" hidden></div>`; box._h = null;
   if (route) showRoute(a);
   if (splits.length) {
     chartInto($("splitChart"), W => splitChart(W, splits, isRun));
