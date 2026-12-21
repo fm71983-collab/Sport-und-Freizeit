@@ -1011,6 +1011,8 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
 /* Kopf: feine Trennlinie mit Verlauf statt harter Kante */
 :root[data-skin="pro"] .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 90%,transparent) 20%,color-mix(in srgb,var(--line) 90%,transparent) 80%,transparent);pointer-events:none}
 :root[data-skin="pro"] .tabs{margin-bottom:14px}
+/* Handy (Reiterleiste unten fest): kein Abstand, sonst schwebt sie über dem Bildschirmende */
+@media(max-width:720px),(max-height:500px) and (orientation:landscape){:root[data-skin="pro"] .tabs{margin-bottom:0}:root[data-skin="pro"] .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}}
 
 /* Schuhkarten kompakt (v39): schmaler Balken, Kennzahlen als Raster, Aktionen als Symbole; am Handy zwei pro Zeile */
 .shoe{gap:4px}
