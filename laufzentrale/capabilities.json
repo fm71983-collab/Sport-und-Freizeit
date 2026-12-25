@@ -4,11 +4,12 @@
     "servers": [
       {
         "server": "Coros",
-        "tools": ["querySportRecords", "queryActivityLapData", "querySleepHrv", "querySleepOverview", "queryRestingHeartRate", "queryRecoveryStatus", "queryTrainingLoadAssessment", "queryFitnessAssessmentOverview", "queryUserInfo", "queryTrainingSchedule", "createScheduledWorkout", "downloadActivityFitFiles"]
+        "tools": ["querySportRecords", "queryActivityLapData", "querySleepHrv", "querySleepOverview", "queryDailyHealthData", "queryEvoLab", "queryActivityDetail", "queryUserInfo", "queryTrainingSchedule", "createScheduledWorkout", "downloadActivityFitFiles"]
       },
       { "server": "Parallel Search", "tools": ["web_search", "web_fetch"] }
     ]
   },
   "sample": {},
+  "downloads": true,
   "user": {}
 }

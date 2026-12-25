@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 for(const [name,vp] of [["pc",{width:1366,height:768}],["handy",{width:390,height:844}]]){
  const p=await b.newPage({viewport:vp});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
  await p.goto('http://localhost:8765/start.html');
- await p.evaluate(()=>localStorage.setItem("lz-settings",JSON.stringify({splash:false})));
+ await p.evaluate(()=>localStorage.setItem("lz-settings",JSON.stringify({splash:false,askFb:false})));
  await p.goto('http://localhost:8765/race.html#rennen');await p.waitForTimeout(2500);
  await p.click('[data-resyes="rt"]');await p.waitForTimeout(500);
  const btn=p.locator('[data-raceana="rt"]');console.log(name,'Knopf:',await btn.innerText());

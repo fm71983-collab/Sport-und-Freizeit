@@ -1137,6 +1137,91 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
 .dm-shoe .v{font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-shoe select{width:100%;margin-top:6px;padding:5px 8px;font-size:13px}
 @media (max-width:640px){.dm-shoe select{min-height:40px;font-size:12.5px;padding:4px 6px}}
+
+/* ===== 3D-Strecke in der Rennanalyse (v50) ===== */
+.r3tile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;min-height:56px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer}
+.r3tile:hover{border-color:var(--accent)}
+.r3tile b{display:block;font-size:15px}
+.r3tile small{display:block;font-size:13px;color:var(--muted)}
+.r3tile svg{width:44px;height:30px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.r3tile .r3go{width:18px;height:18px;stroke:var(--muted);stroke-width:2}
+.r3sheet{width:min(max(1240px,80vw),100%);height:min(max(860px,84dvh),calc(100dvh - 32px));max-height:none;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.r3sheet.full{width:100vw;max-width:none;height:100dvh;border-radius:0!important}
+.r3sheet .sh-bar{position:static;flex:none}
+.r3main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 288px;grid-template-rows:minmax(0,1fr) auto}
+.r3stage{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.r3stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.r3stage canvas:active{cursor:grabbing}
+.r3msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;color:var(--muted);background:var(--bg)}
+.r3msg[hidden],.r3main[hidden]{display:none}
+.r3lab{position:absolute;left:0;top:0;pointer-events:none;font-size:12px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;background:var(--surface);color:var(--ink);border:1px solid var(--line);white-space:nowrap;will-change:transform}
+.r3lab.se{background:var(--ink);color:var(--bg);border-color:transparent}
+.r3hud{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:4px 18px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:var(--radius-s);background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--line);pointer-events:none}
+.r3hud div{min-width:52px}
+.r3hud span{display:block;font-size:12px;color:var(--muted)}
+.r3hud b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r3leg{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--ink);pointer-events:none;padding:6px 10px;border-radius:var(--radius-s);background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--line)}
+.r3leg i{display:block;height:6px;border-radius:9px;margin-bottom:4px}
+.r3leg div{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.r3side{grid-row:1/3;grid-column:2;border-left:1px solid var(--line);padding:14px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
+.r3side h3{margin:0;font-size:15px}
+.r3side .note{margin:4px 0 0}
+.r3spots{display:flex;flex-direction:column;gap:8px}
+.r3spot{flex:none;text-align:left;font:inherit;color:var(--ink);padding:9px 12px;border-radius:var(--radius-s);border:1px solid var(--line);background:var(--surface-2);cursor:pointer;min-height:44px}
+.r3spot:hover,.r3spot[aria-pressed="true"]{border-color:var(--accent)}
+.r3spot b{display:block;font-size:14px}
+.r3spot span{display:block;font-size:13px;color:var(--muted)}
+.r3spot em{font-style:normal;font-weight:600}
+.r3bot{grid-column:1;border-top:1px solid var(--line);padding:8px 14px 10px;display:grid;gap:8px}
+.r3prof{position:relative;height:74px}
+.r3prof canvas{position:absolute;inset:0;width:100%;height:100%}
+.r3prof input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;touch-action:pan-y}
+.r3prof:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.r3ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.r3ctl .seg[hidden]{display:none}
+.r3ctl .seg{margin:0;flex:0 1 auto}
+.r3ctl .seg button{padding:7px 12px}
+.r3ctl #r3Spd{min-width:52px;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.r3hud{gap:4px 12px}.r3hud div{min-width:0}.r3hud b{font-size:15px}}
+#pastRaces td:last-child .btn{white-space:nowrap}
+@media(max-width:720px){
+  #pastRaces table.resp td:last-child{grid-column:1/-1;display:flex;flex-direction:row;justify-content:flex-start;gap:8px;align-items:center;flex-wrap:wrap}
+  #r3Bg{padding:0;place-items:stretch}
+  .r3sheet{width:100%;height:100dvh;border-radius:0!important;border:0!important}
+  .r3sheet .sh-bar{padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
+}
+@media(max-width:720px) and (orientation:portrait){
+  .r3main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+  .r3side{grid-column:1;grid-row:2;border-left:0;border-top:1px solid var(--line);padding:8px 0 0;gap:4px;overflow:visible}
+  .r3side h3,.r3side .note{padding:0 12px}
+  .r3side h3{font-size:14px}
+  .r3side .note{font-size:12px;margin:0}
+  .r3spots{flex-direction:row;overflow-x:auto;padding:2px 12px 4px;scroll-snap-type:x proximity;scroll-padding:12px}
+  .r3spot{scroll-snap-align:start;max-width:250px;padding:7px 11px}
+  .r3bot{grid-row:3;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:0}
+  .r3prof{height:60px}
+  .r3ctl{gap:6px;flex-wrap:nowrap}
+  .r3ctl .seg{flex:1 1 0;min-width:0}
+  .r3ctl .seg button{padding:7px 4px;font-size:13px}
+  .r3ctl #r3Cam{flex:1.7 1 0}
+  .r3ctl .btn{padding:8px 10px}
+  .r3hud{left:8px;right:8px;top:8px;max-width:none;justify-content:space-between;flex-wrap:nowrap;gap:6px;padding:7px 10px}
+  .r3hud div{min-width:0}.r3hud b{font-size:14.5px}
+  .r3leg{left:8px;bottom:8px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #r3Bg{padding:0;place-items:stretch}
+  .r3sheet{width:100%;height:100dvh;border-radius:0!important;border:0!important}
+  .r3sheet .sh-bar{padding:4px max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
+  .r3main{grid-template-columns:minmax(0,1fr) 216px}
+  .r3side{padding:8px max(10px,env(safe-area-inset-right,0px)) 8px 10px}
+  .r3bot{padding:4px 10px calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));gap:4px}
+  .r3prof{height:36px}
+  .r3ctl{flex-wrap:nowrap;gap:6px}
+  .r3ctl .seg button{padding:5px 8px;font-size:13px}
+  .r3hud{left:max(8px,env(safe-area-inset-left,0px));top:6px;padding:5px 10px;gap:2px 12px}.r3hud b{font-size:14px}
+  .r3leg{display:none}
+}
 </style>
 
 <!-- Startsequenz (4 s) -->
@@ -1462,6 +1547,14 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
 <div class="sheet-bg" id="askBg" hidden><div class="sheet asksheet" id="askSheet" role="dialog" aria-modal="true" aria-labelledby="askTitle"></div></div>
 <div class="sheet-bg" id="shoeBg" hidden><div class="sheet shsheet" id="shoeSheet" role="dialog" aria-modal="true" aria-labelledby="sfTitle"></div></div>
 <div class="sheet-bg" id="fuelBg" hidden><div class="sheet shsheet" id="fuelSheet" role="dialog" aria-modal="true" aria-labelledby="fuelTitle"><div class="sh-bar"><h2 id="fuelTitle">Verpflegung</h2><div class="sh-bar-b"><button class="iconbtn" type="button" data-fuelfull aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="iconbtn" type="button" data-fuelx aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="fuel-b" id="fuelBody"></div></div></div>
+<div class="sheet-bg" id="r3Bg" hidden><div class="sheet r3sheet" id="r3Sheet" role="dialog" aria-modal="true" aria-labelledby="r3Title">
+  <div class="sh-bar"><h2 id="r3Title">Strecke in 3D</h2><div class="sh-bar-b"><button class="btn primary" type="button" id="r3Play" disabled>Abspielen</button><button class="iconbtn" type="button" id="r3Full" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="iconbtn" type="button" id="r3X" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+  <div class="r3main">
+    <div class="r3stage" id="r3Stage"><canvas id="r3Cv" role="img" aria-label="Strecke als 3D-Gelände. Ziehen dreht, zwei Finger oder Mausrad zoomen."></canvas><div id="r3Labs" aria-hidden="true"></div><div class="r3hud" id="r3Hud"></div><div class="r3leg" id="r3Leg"></div><div class="r3msg" id="r3Msg" role="status"></div></div>
+    <div class="r3side" id="r3Side"></div>
+    <div class="r3bot"><div class="r3prof"><canvas id="r3Prof" aria-hidden="true"></canvas><input type="range" id="r3Pos" min="0" max="1000" value="0" aria-label="Position auf der Strecke"></div>
+      <div class="r3ctl"><div class="seg" id="r3Col" role="group" aria-label="Farbe der Strecke"><button type="button" data-c="pace" aria-pressed="true">Pace</button><button type="button" data-c="hr" aria-pressed="false">Puls</button></div><div class="seg" id="r3Cam" role="group" aria-label="Kamera"><button type="button" data-k="all" aria-pressed="true">Überblick</button><button type="button" data-k="fly" aria-pressed="false">Mitfliegen</button></div><button class="btn" type="button" id="r3Spd" aria-label="Tempo der Animation">1×</button></div></div>
+  </div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="keybar" id="keybar" hidden><span class="kb-hint" id="kbHint"></span><div class="kb-keys" id="kbKeys"></div><button type="button" class="kb-done" data-kb="done">Fertig</button></div>
 <div class="daypop" id="dayPop" role="dialog" aria-label="Tagesübersicht" hidden></div>
@@ -1703,6 +1796,9 @@ function parseFitTrack(bytes) {
       else if (num === 1 && v !== 0x7fffffff) r.lon = v * SC;
       else if (num === 3 && v !== 0xff) r.hr = v;
       else if (num === 5 && v !== 0xffffffff) r.dist = v / 100;
+      else if (num === 253 && v !== 0xffffffff) r.ts = v;
+      else if (num === 78 && size === 4 && v !== 0xffffffff) r.alt = v / 5 - 500;
+      else if (num === 2 && size === 2 && v !== 0xffff && r.alt == null) r.alt = v / 5 - 500;
     }
     p += d.dev;
     if (r.lat != null && r.lon != null && Math.abs(r.lat) > 0.0001) out.push(r);
@@ -2574,26 +2670,30 @@ function findFitBase64(res) {
   return null;
 }
 function simplifyTrack(pts, max) {
-  const step = Math.max(1, Math.ceil(pts.length / max)); const t = {lat: [], lon: [], hr: [], d: []};
+  const step = Math.max(1, Math.ceil(pts.length / max)); const t = {lat: [], lon: [], hr: [], d: [], alt: [], t: []};
+  const t0 = pts[0].ts || 0, avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const add = (q, hr, alt) => {
+    t.lat.push(Math.round(q.lat * 1e5)); t.lon.push(Math.round(q.lon * 1e5)); t.hr.push(Math.round(hr || 0)); t.d.push(Math.round(q.dist || 0));
+    t.alt.push(alt == null ? null : Math.round(alt * 10)); t.t.push(q.ts ? q.ts - t0 : 0); // Höhe in Dezimetern, Zeit in Sekunden ab Start
+  };
   for (let i = 0; i < pts.length; i += step) {
-    const s = pts.slice(i, i + step); const q = pts[i];
-    const hrs = s.map(x => x.hr).filter(Boolean);
-    t.lat.push(Math.round(q.lat * 1e5)); t.lon.push(Math.round(q.lon * 1e5));
-    t.hr.push(hrs.length ? Math.round(hrs.reduce((x, y) => x + y, 0) / hrs.length) : 0); t.d.push(Math.round(q.dist || 0));
+    const s = pts.slice(i, i + step);
+    add(pts[i], avg(s.map(x => x.hr).filter(Boolean)), avg(s.map(x => x.alt).filter(v => v != null)));
   }
-  const l = pts[pts.length - 1];
-  t.lat.push(Math.round(l.lat * 1e5)); t.lon.push(Math.round(l.lon * 1e5)); t.hr.push(l.hr || 0); t.d.push(Math.round(l.dist || 0));
+  const l = pts[pts.length - 1]; add(l, l.hr, l.alt);
   return t;
 }
-async function loadTrack(a) {
-  if (TRACKS[a.label]) return TRACKS[a.label];
-  if (S.db) { try { const s = await S.db.collection("tracks").doc(a.label).get(); if (s.exists) { const d = s.data(); if (d && d.lat && d.lat.length > 1) return (TRACKS[a.label] = d); } } catch {} }
+/* full: auch Höhe und Zeit (3D-Strecke); früher gespeicherte Spuren ohne diese Werte werden dafür einmal neu geladen */
+async function loadTrack(a, full) {
+  const ok = d => d && d.lat && d.lat.length > 1 && (!full || d.alt);
+  if (ok(TRACKS[a.label])) return TRACKS[a.label];
+  if (S.db) { try { const s = await S.db.collection("tracks").doc(a.label).get(); if (s.exists) { const d = s.data(); if (ok(d)) return (TRACKS[a.label] = d); } } catch {} }
   if (!S.mcp) throw {code: "not_granted"};
   const res = await S.mcp.callTool("Coros", "downloadActivityFitFiles", {labelId: a.label, sportType: a.sport, limit: 1}, {cache: false});
   const b64 = findFitBase64(res); if (!b64) throw {code: "no_file"};
   const bin = atob(b64); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   const pts = parseFitTrack(bytes); if (pts.length < 2) throw {code: "no_gps"};
-  const t = simplifyTrack(pts, 320);
+  const t = simplifyTrack(pts, 700);
   TRACKS[a.label] = t;
   if (S.db) { try { await S.db.collection("tracks").doc(a.label).set(t); } catch {} }
   return t;
@@ -3303,7 +3403,7 @@ function renderRaces() {
   const asking = all.filter(r => !r.result && r.resultCand).sort((a, b) => b.date.localeCompare(a.date));
   if (!focused) setHTML($("raceCards"), asking.map(askCard).join("") + doneRecent.map(resultCard).join("") + html);
   const past = all.filter(r => !isUpcoming(r)).sort((a, b) => b.date.localeCompare(a.date));
-  setHTML($("pastRaces"), past.length ? `<table class="resp"><thead><tr><th>Datum</th><th>Rennen</th><th class="n">km</th><th class="n">Zeit</th><th class="n">Pace</th><th>Vergleich</th><th>im Modell</th><th></th></tr></thead><tbody>${past.map(r => `<tr><td data-l="Datum">${dShort(r.date)}${parseIso(r.date).getFullYear()}</td><td class="wide" data-l="Rennen">${esc(r.name)}</td><td class="n" data-l="km">${nf(r.dist, r.dist % 1 ? 2 : 0)}</td><td class="n" data-l="Zeit">${r.result ? fmtT(r.result, r.dist > 20) : "–"}</td><td class="n" data-l="Pace">${r.result ? fmtP(r.result / r.dist) : "–"}</td><td class="small" data-l="Vergleich">${cmpShort(r)}</td><td data-l="Modell">${r.useInModel ? `<span class="pill good">ja</span>` : `<span class="pill neutral">nein</span>`}</td><td data-l="">${S.delAsk === r.id ? `<span class="small">Wirklich löschen? <button class="btn primary" type="button" data-delyes="${esc(r.id)}">Ja</button> <button class="btn ghost" type="button" data-delno>Nein</button></span>` : `<button class="btn ghost del" type="button" data-delrace="${esc(r.id)}" aria-label="${esc(r.name)} löschen">Löschen</button>`}</td></tr>`).join("")}</tbody></table>` : `<div class="skeleton">Keine Rennen.</div>`);
+  setHTML($("pastRaces"), past.length ? `<table class="resp"><thead><tr><th>Datum</th><th>Rennen</th><th class="n">km</th><th class="n">Zeit</th><th class="n">Pace</th><th>Vergleich</th><th>im Modell</th><th></th></tr></thead><tbody>${past.map(r => `<tr><td data-l="Datum">${dShort(r.date)}${parseIso(r.date).getFullYear()}</td><td class="wide" data-l="Rennen">${esc(r.name)}</td><td class="n" data-l="km">${nf(r.dist, r.dist % 1 ? 2 : 0)}</td><td class="n" data-l="Zeit">${r.result ? fmtT(r.result, r.dist > 20) : "–"}</td><td class="n" data-l="Pace">${r.result ? fmtP(r.result / r.dist) : "–"}</td><td class="small" data-l="Vergleich">${cmpShort(r)}</td><td data-l="Modell">${r.useInModel ? `<span class="pill good">ja</span>` : `<span class="pill neutral">nein</span>`}</td><td data-l="">${S.delAsk === r.id ? `<span class="small">Wirklich löschen? <button class="btn primary" type="button" data-delyes="${esc(r.id)}">Ja</button> <button class="btn ghost" type="button" data-delno>Nein</button></span>` : `${r.result ? `<button class="btn ghost" type="button" data-r3="${esc(r.id)}" aria-label="${esc(r.name)}: Strecke in 3D">3D</button>` : ""}<button class="btn ghost del" type="button" data-delrace="${esc(r.id)}" aria-label="${esc(r.name)} löschen">Löschen</button>`}</td></tr>`).join("")}</tbody></table>` : `<div class="skeleton">Keine Rennen.</div>`);
 }
 function delAsk(r) {
   if (S.delAsk !== r.id) return "";
@@ -3937,6 +4037,7 @@ function resultCard(r) {
         <dt>Vorige Ausgabe<small>${dShort(pe.date)}${pe.date.slice(0, 4)}</small></dt><dd>${fmtT(pe.dur, long)}<small class="${pd.cls}">${pd.txt}</small></dd>` : ""}</dl></div>
     <p class="note">${r.resultAuto ? `Aus Coros erkannt${r.resultDist ? ` (${km1(r.resultDist)} km gemessen)` : ""}. ` : ""}${r.useInModel ? `Fließt in die Prognosen der anderen Rennen und in die Trainingsplanung ein${cf !== 1 ? ` – wegen der Strecke bereinigt (×${nf(cf, 2)}), das entspricht ${fmtT(flatResult(r), long)} auf flacher Strecke` : ""}.` : "Wird im Prognosemodell nicht berücksichtigt."}</p>
     ${fix ? `<div class="goalrow"><label class="small muted" for="resIn-${esc(r.id)}">Offizielle Zeit</label><input id="resIn-${esc(r.id)}" data-resin="${esc(r.id)}" value="${fmtT(r.result, long)}" class="t-in" inputmode="decimal" autocomplete="off"><button class="btn primary" type="button" data-ressave="${esc(r.id)}">Speichern</button><button class="btn ghost" type="button" data-resfix="">Abbrechen</button></div>` : ""}
+    ${r3Tile(r)}
     ${raceAnaHtml(r)}
     <div class="ractions"><button class="btn link" type="button" data-resfix="${esc(r.id)}">Zeit korrigieren</button><button class="btn link" type="button" data-resmodel="${esc(r.id)}">${r.useInModel ? "Nicht ins Modell" : "Ins Modell aufnehmen"}</button><button class="btn link del" type="button" data-resdel="${esc(r.id)}" title="Falls der erkannte Lauf nicht das Rennen war">Kein Rennergebnis</button></div>
   </article>`;
@@ -5704,6 +5805,297 @@ Element.prototype.scrollIntoView = function (o) {
   } catch {}
   return _siv.call(this, o);
 };
+/* ============ 3D-Strecke in der Rennanalyse ============
+   Eigenes kleines WebGL2-Modul ohne Bibliothek. Es entsteht erst beim Öffnen des Fensters und zeichnet nur, wenn sich etwas ändert.
+   Höhe, Pace und Puls stammen aus der FIT-Datei des Laufs; das Gelände neben der Strecke ist aus diesen Höhen interpoliert. */
+const R3 = {seq: 0};
+function r3Tile(r) {
+  return `<button class="r3tile" type="button" data-r3="${esc(r.id)}"><svg viewBox="0 0 44 30" aria-hidden="true"><path d="M2 25l8-7 6 3" style="stroke:var(--c3)"/><path d="M16 21L27 6" style="stroke:var(--accent-2)"/><path d="M27 6l6 9 9-4" style="stroke:var(--c3)"/></svg><span><b>Strecke in 3D</b><small>Wo hat dich die Strecke Zeit gekostet?</small></span><svg class="r3go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+}
+/* Aufzeichnung zum Rennen: erst die geladenen Läufe, bei älteren Rennen gezielt der Renntag in Coros */
+async function r3Activity(r) {
+  const own = recs => recs.find(a => a.label && a.label === r.resultLabel) || recs.filter(a => a.isRun && a.date === r.date && a.dur > 0 && !(r.declinedLabels || []).includes(a.label) && Math.abs(a.dist - r.dist) / r.dist <= .12)
+    .sort((a, b) => Math.abs(a.dist - r.dist) - Math.abs(b.dist - r.dist))[0];
+  const hit = own(S.records || []); if (hit) return hit;
+  return own(parseRecords(asText(await coros("querySportRecords", {startDate: compact(r.date), endDate: compact(r.date), sportTypeCodes: [65535], minDistanceKm: 0, maxDistanceKm: 1000, minDurationMinutes: 0, maxDurationMinutes: 10000, maxAveragePace: "", locationKeyword: "", limit: 20})))) || null;
+}
+/* Mehraufwand je Steigung als Näherung: +5 % kosten rund 19 % Tempo, +10 % rund 43 %; bergab gedeckelt, weil man das Gefälle im Rennen nie voll umsetzt */
+const r3Cost = g => { const i = Math.max(-.3, Math.min(.3, g)); return Math.max(.88, 1 + 3.1 * i + 12 * i * i); };
+/* Spur gleichmäßig nach Distanz abtasten; Höhe, Pace und Steigung glätten */
+function r3Model(t) {
+  const n0 = t.lat.length, la0 = t.lat[0] / 1e5, kx = Math.cos(la0 * Math.PI / 180) * 111320;
+  const X = t.lon.map(v => (v - t.lon[0]) / 1e5 * kx), Z = t.lat.map(v => -(v - t.lat[0]) / 1e5 * 111320);
+  let D = t.d.slice(); for (let i = 1; i < n0; i++) if (D[i] < D[i - 1]) D[i] = D[i - 1];
+  if (!(D[n0 - 1] > 100)) { D = [0]; for (let i = 1; i < n0; i++) D.push(D[i - 1] + Math.hypot(X[i] - X[i - 1], Z[i] - Z[i - 1])); }
+  const base = D[0], tot = D[n0 - 1] - base; if (!(tot > 100)) throw {code: "no_gps"};
+  const hasAlt = !!(t.alt && t.alt.length === n0 && t.alt.some(v => v !== null)), hasT = !!(t.t && t.t.length === n0 && t.t[n0 - 1] > t.t[0]);
+  const N = Math.max(160, Math.min(900, Math.round(tot / 15))), step = tot / (N - 1);
+  const filled = a => { let last = a.find(v => v) || 0; return a.map(v => v ? (last = v) : last); };
+  const alt0 = hasAlt ? (() => { let last = t.alt.find(v => v !== null); return t.alt.map(v => (last = v === null ? last : v) / 10); })() : null;
+  const hr0 = filled(t.hr), hasHr = hr0.some(Boolean);
+  const at = src => { const out = new Float64Array(N); for (let i = 0, j = 0; i < N; i++) { const d = base + i * step; while (j < n0 - 2 && D[j + 1] < d) j++; const w = D[j + 1] - D[j]; const k = w > 0 ? Math.max(0, Math.min(1, (d - D[j]) / w)) : 0; out[i] = src[j] + (src[j + 1] - src[j]) * k; } return out; };
+  const smooth = (a, m) => { const w = Math.max(1, Math.round(m / step)), P = new Float64Array(N + 1); for (let i = 0; i < N; i++) P[i + 1] = P[i] + a[i]; return a.map((_, i) => { const r = Math.min(w, i, N - 1 - i); return (P[i + r + 1] - P[i - r]) / (2 * r + 1); }); };
+  const x = smooth(at(X), 12), z = smooth(at(Z), 12), alt = hasAlt ? smooth(smooth(at(alt0), 40), 40) : new Float64Array(N), hr = smooth(at(hr0), 40);
+  const T = hasT ? at(t.t.map(v => v - t.t[0])) : null, dur = T ? T[N - 1] : 0;
+  const w = Math.max(1, Math.round(70 / step)), pace = new Float64Array(N), grade = new Float64Array(N);
+  for (let i = 0; i < N; i++) { const a = Math.max(0, i - w), b = Math.min(N - 1, i + w), m = (b - a) * step; if (T) pace[i] = (T[b] - T[a]) / m * 1000; grade[i] = (alt[b] - alt[a]) / m; }
+  /* erwartete Pace: gleiche Anstrengung über die ganze Strecke, nur die Steigung verändert das Tempo */
+  const cost = Array.from(grade, r3Cost), flat = dur / cost.slice(1).reduce((s, v) => s + v * step / 1000, 0);
+  const lost = new Float64Array(N); if (T) for (let i = 1; i < N; i++) lost[i] = lost[i - 1] + (T[i] - T[i - 1]) - flat * cost[i] * step / 1000;
+  let up = 0; for (let i = 1, ref = alt[0]; i < N; i++) { if (alt[i] > ref + 1) { up += alt[i] - ref; ref = alt[i]; } else if (alt[i] < ref) ref = alt[i]; }
+  return {N, step, tot, x, z, alt, hr, T, dur, pace, grade, lost, up, hasAlt, hasHr};
+}
+/* Auffällige Stellen: der Abschnitt mit dem größten Zeitverlust gegenüber der erwarteten Pace und die Anstiege */
+function r3Spots(m) {
+  const km = i => nf(i * m.step / 1000, 1), out = [];
+  const spot = (a, b, kind) => ({a, b, kind, gain: m.alt[b] - m.alt[a], pace: m.T ? (m.T[b] - m.T[a]) / ((b - a) * m.step) * 1000 : 0, lost: m.T ? m.lost[b] - m.lost[a] : 0, name: `km ${km(a)}–${km(b)}`});
+  if (m.T) {
+    const w = Math.round(Math.min(1000, m.tot / 5) / m.step); let best = null;
+    for (let a = 0; a + w < m.N; a++) { const l = m.lost[a + w] - m.lost[a]; if (!best || l > best.l) best = {a, l}; }
+    if (best && best.l >= 4) out.push(spot(best.a, best.a + w, "drop"));
+  }
+  if (m.hasAlt) {
+    const cl = []; let lo = 0, hi = 0; const th = 4;
+    const push = () => { const g = m.alt[hi] - m.alt[lo], l = (hi - lo) * m.step; if (g >= 8 && g / l >= .012) cl.push(spot(lo, hi, "climb")); };
+    for (let i = 1; i < m.N; i++) { if (m.alt[i] > m.alt[hi]) hi = i; else if (m.alt[hi] - m.alt[i] > th) { push(); lo = hi = i; } if (m.alt[i] < m.alt[lo] && hi === lo) lo = hi = i; else if (m.alt[i] < m.alt[lo]) { push(); lo = hi = i; } }
+    push();
+    out.push(...cl.sort((p, q) => q.gain - p.gain).slice(0, 5).sort((p, q) => p.a - q.a));
+  }
+  return out;
+}
+const r3Lost = s => Math.abs(s.lost) < 2 ? "wie erwartet" : s.lost > 0 ? `<em style="color:var(--bad)">${nf(s.lost)} s verloren</em>` : `<em style="color:var(--good)">${nf(-s.lost)} s gewonnen</em>`;
+function r3Rgb(css) {
+  const c = r3Rgb.c || (r3Rgb.c = document.createElement("canvas").getContext("2d", {willReadFrequently: true}));
+  const p = document.createElement("i"); p.style.color = css; $("r3Sheet").appendChild(p); const v = getComputedStyle(p).color; p.remove();
+  c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map(q => q / 255);
+}
+const r3Mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const r3Css = c => `rgb(${c.map(v => Math.round(v * 255)).join(",")})`;
+/* 4×4-Matrizen, spaltenweise */
+const r3Mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+function r3View(e, t, asp, fov) {
+  const nrm = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const z = nrm([e[0] - t[0], e[1] - t[1], e[2] - t[2]]), x = nrm(crs([0, 1, 0], z)), y = crs(z, x), f = 1 / Math.tan(fov / 2), n = .05, fr = 120;
+  return r3Mul([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fr + n) / (n - fr), -1, 0, 0, 2 * fr * n / (n - fr), 0], [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
+}
+/* Welt: x Ost, y Höhe, z Süd; die längere Seite der Strecke misst 10 Einheiten */
+function r3Build(m) {
+  const x0 = Math.min(...m.x), x1 = Math.max(...m.x), z0 = Math.min(...m.z), z1 = Math.max(...m.z), a0 = Math.min(...m.alt), a1 = Math.max(...m.alt);
+  const s = 10 / Math.max(x1 - x0, z1 - z0, 50), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, rel = a1 - a0;
+  let ex = rel > 0 ? Math.max(1, Math.min(12, 1.5 / (rel * s))) : 1; ex = ex < 3 ? Math.round(ex * 2) / 2 : Math.round(ex);
+  const N = m.N, wx = Float32Array.from(m.x, v => (v - cx) * s), wz = Float32Array.from(m.z, v => (v - cz) * s), wy = Float32Array.from(m.alt, v => (v - a0) * s * ex);
+  /* Gelände: Höhen der Strecke, nach Abstand gewichtet */
+  const mar = 2.2, W = (x1 - x0) * s + 2 * mar, H = (z1 - z0) * s + 2 * mar, G = 96, gx = W >= H ? G : Math.max(24, Math.round(G * W / H)), gz = W >= H ? Math.max(24, Math.round(G * H / W)) : G;
+  const k = Math.max(1, Math.floor(N / 240)), sx = [], sz = [], sy = []; for (let i = 0; i < N; i += k) { sx.push(wx[i]); sz.push(wz[i]); sy.push(wy[i]); }
+  const nv = (gx + 1) * (gz + 1), hy = new Float32Array(nv), fade = new Float32Array(nv);
+  for (let j = 0, q = 0; j <= gz; j++) for (let i = 0; i <= gx; i++, q++) {
+    const px = -W / 2 + W * i / gx, pz = -H / 2 + H * j / gz; let a = 0, b = 0, mn = 1e9;
+    for (let p = 0; p < sx.length; p++) { const d = (sx[p] - px) ** 2 + (sz[p] - pz) ** 2; if (d < mn) mn = d; const v = 1 / (d + .02) ** 1.6; a += v * sy[p]; b += v; }
+    hy[q] = a / b; fade[q] = Math.max(0, Math.min(1, (mar * .95 - Math.sqrt(mn)) / (mar * .75)));
+  }
+  const ter = new Float32Array(nv * 7);
+  for (let j = 0, q = 0; j <= gz; j++) for (let i = 0; i <= gx; i++, q++) {
+    const l = hy[i ? q - 1 : q], r = hy[i < gx ? q + 1 : q], u = hy[j ? q - gx - 1 : q], d = hy[j < gz ? q + gx + 1 : q];
+    const nx = (l - r) / (2 * W / gx), nz = (u - d) / (2 * H / gz), nl = Math.hypot(nx, 1, nz);
+    ter.set([-W / 2 + W * i / gx, hy[q], -H / 2 + H * j / gz, nx / nl, 1 / nl, nz / nl, fade[q]], q * 7);
+  }
+  const ti = new Uint32Array(gx * gz * 6); for (let j = 0, o = 0; j < gz; j++) for (let i = 0; i < gx; i++, o += 6) { const p = j * (gx + 1) + i; ti.set([p, p + gx + 1, p + 1, p + 1, p + gx + 1, p + gx + 2], o); }
+  const ground = (px, pz) => { const u = Math.max(0, Math.min(gx - 1e-3, (px + W / 2) / W * gx)), v = Math.max(0, Math.min(gz - 1e-3, (pz + H / 2) / H * gz)), i = u | 0, j = v | 0, a = u - i, b = v - j, p = j * (gx + 1) + i; return (hy[p] * (1 - a) + hy[p + 1] * a) * (1 - b) + (hy[p + gx + 1] * (1 - a) + hy[p + gx + 2] * a) * b; };
+  /* Strecke als Schlauch, leicht nach rechts versetzt: Hin- und Rückweg liegen dann nebeneinander */
+  const R = .055, K = 8, line = new Float32Array(N * K * 7), li = new Uint32Array((N - 1) * K * 6), P = [];
+  for (let i = 0; i < N; i++) {
+    const a = Math.max(0, i - 2), b = Math.min(N - 1, i + 2); let tx = wx[b] - wx[a], tz = wz[b] - wz[a]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+    const X = wx[i] - tz * R * 1.1, Z = wz[i] + tx * R * 1.1, Y = Math.max(wy[i], ground(X, Z)) + R * .9; P.push([X, Y, Z]);
+    for (let c = 0; c < K; c++) { const w = c / K * 2 * Math.PI, u = Math.cos(w), v = Math.sin(w); line.set([X - tz * u * R, Y + v * R, Z + tx * u * R, -tz * u, v, tx * u, i], (i * K + c) * 7); if (i < N - 1) { const p = i * K + c, q = i * K + (c + 1) % K; li.set([p, p + K, q, q, p + K, q + K], (i * K + c) * 6); } }
+  }
+  const sph = [], si = []; for (let j = 0; j <= 10; j++) for (let i = 0; i <= 14; i++) { const a = j / 10 * Math.PI, b = i / 14 * 2 * Math.PI, v = [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]; sph.push(...v, ...v, 0); if (j < 10 && i < 14) { const p = j * 15 + i; si.push(p, p + 1, p + 15, p + 1, p + 16, p + 15); } }
+  const iso = [1, 2, 5, 10, 20, 50, 100, 200].find(v => rel / v <= 14) || 500;
+  return {ter, ti, line, li, P, K, R, sph: new Float32Array(sph), si: new Uint32Array(si), ex, top: Math.max(.001, rel * s * ex), iso: iso * s * ex, isoM: iso, a0mod: (a0 % iso) * s * ex, w: (x1 - x0) * s, h: (z1 - z0) * s};
+}
+const R3_VS = `#version 300 es
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float f;layout(location=3) in vec3 c;
+uniform mat4 m;uniform vec3 o;uniform float s;out vec3 vn,vc;out float vf,vy;
+void main(){vn=n;vc=c;vf=f;vy=p.y;gl_Position=m*vec4(p*s+o,1.);}`;
+const R3_FT = `#version 300 es
+precision highp float;in vec3 vn,vc;in float vf,vy;uniform vec3 lo,hi,ln,bg;uniform float top,iso,off;out vec4 q;
+void main(){float l=.62+.38*max(0.,dot(normalize(vn),normalize(vec3(-.55,.6,-.6))))/.75;
+vec3 b=mix(lo,hi,clamp(vy/top,0.,1.))*l;float g=(vy+off)/iso,w=max(fwidth(g),1e-4),d=abs(fract(g-.5)-.5)/w;
+b=mix(b,ln,(1.-smoothstep(.4,1.4,d))*.55*clamp(1.4-w*2.,0.,1.));q=vec4(mix(bg,b,vf),1.);}`;
+const R3_FL = `#version 300 es
+precision highp float;in vec3 vn,vc;in float vf,vy;uniform vec3 dim,one;uniform float cut,al,solo;out vec4 q;
+void main(){float l=.72+.34*max(0.,dot(normalize(vn),normalize(vec3(-.4,.85,-.3))));if(solo>.5){q=vec4(one,1.);return;}vec3 b=vf>cut?mix(vc,dim,.72):vc;q=vec4(b*l,al);}`;
+function r3Gl(v) {
+  const g = v.gl, G = v.geo;
+  const prog = fs => { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, R3_VS], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); g.attachShader(p, h); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw {code: "no_gl"}; const u = {}; for (let i = 0, n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = g.getActiveUniform(p, i).name; u[a] = g.getUniformLocation(p, a); } return {p, u}; };
+  const mesh = (vb, ib) => { const a = g.createVertexArray(); g.bindVertexArray(a); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, vb, g.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 1, 24]].forEach(([l, n, o]) => { g.enableVertexAttribArray(l); g.vertexAttribPointer(l, n, g.FLOAT, false, 28, o); }); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ib, g.STATIC_DRAW); return {a, n: ib.length}; };
+  v.pt = prog(R3_FT); v.pl = prog(R3_FL); v.mt = mesh(G.ter, G.ti); v.ms = mesh(G.sph, G.si); v.ml = mesh(G.line, G.li);
+  v.cb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, v.cb); g.enableVertexAttribArray(3); g.vertexAttribPointer(3, 3, g.FLOAT, false, 0, 0); g.bindVertexArray(null);
+  g.enable(g.DEPTH_TEST); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); r3Colors(v);
+}
+/* Farben: Pace von blau (schneller als dein Schnitt) bis orange (langsamer), Puls in den Zonenfarben der App */
+function r3Colors(v) {
+  const m = v.m, c = v.col; v.rgb = [];
+  if (v.mode === "pace") for (let i = 0; i < m.N; i++) { const k = Math.max(-1, Math.min(1, (m.pace[i] / v.avg - 1) / v.span)); v.rgb.push(r3Mix(c.mid, k < 0 ? c.fast : c.slow, Math.abs(k))); }
+  else for (let i = 0; i < m.N; i++) v.rgb.push(c.z[Math.max(0, zoneOf(m.hr[i]))]);
+  const K = v.geo.K, b = new Float32Array(m.N * K * 3); v.rgb.forEach((q, i) => { for (let k = 0; k < K; k++) b.set(q, (i * K + k) * 3); });
+  v.gl.bindBuffer(v.gl.ARRAY_BUFFER, v.cb); v.gl.bufferData(v.gl.ARRAY_BUFFER, b, v.gl.DYNAMIC_DRAW);
+  if (v.mode === "pace") setHTML($("r3Leg"), `<i style="background:linear-gradient(90deg,${r3Css(c.fast)},${r3Css(c.mid)},${r3Css(c.slow)})"></i><div><span>${fmtP(v.avg * (1 - v.span))}</span><span>Ø ${fmtP(v.avg)}</span><span>${fmtP(v.avg * (1 + v.span))} /km</span></div>`);
+  else { const has = [...new Set([...m.hr].map(h => Math.max(0, zoneOf(h))))].sort(); setHTML($("r3Leg"), `<div>${has.map(z => `<span><i style="background:${r3Css(c.z[z])}"></i>${ZONES[z][0]}</span>`).join("")}</div>`); }
+  v.profBase = null;
+}
+const r3Lerp = (a, i) => { const j = Math.min(a.length - 2, Math.floor(i)), k = i - j; return a[j] + (a[j + 1] - a[j]) * k; };
+const r3P = (v, i) => { const P = v.geo.P, j = Math.min(P.length - 2, Math.max(0, Math.floor(i))); return r3Mix(P[j], P[j + 1], i - j); };
+/* Zielstellung der Kamera; geglättet wird in r3Frame */
+function r3Goal(v) {
+  if (v.cam === "all") { const asp = v.w / v.h, up = v.up, along = up ? v.geo.h : v.geo.w, across = up ? v.geo.w : v.geo.h, f = Math.tan(R3_FOV / 2);
+    const lo = v.h < 300; // Handy quer: Platz für die Werte oben lassen
+    return {t: [0, v.geo.top * .35, 0].map((q, k) => k === 2 && lo ? -1.3 : q), yaw: up ? Math.PI / 2 : 0, pit: .82, dist: Math.max((along / 2 + .9) / (f * asp) + across * .3, (across / 2 + (lo ? 2.6 : 1.5)) / f * .95, 5)}; }
+  const w = 220 / v.m.step, a = r3P(v, Math.max(0, v.i - w * .4)), b = r3P(v, Math.min(v.m.N - 1, v.i + w));
+  return {t: r3P(v, v.i), yaw: Math.atan2(a[0] - b[0], a[2] - b[2]), pit: .44, dist: 4.6 * Math.max(1, Math.sqrt(v.h / v.w))};
+}
+const R3_FOV = .75;
+function r3Frame(v, now) {
+  v.raf = 0; if (R3.v !== v) return;
+  const dt = Math.min(.05, v.last ? (now - v.last) / 1000 : 0); v.last = now; const m = v.m;
+  if (v.play) {
+    const len = 60; // ein Durchlauf dauert bei 1× eine Minute, im Takt der echten Laufzeit
+    if (m.T) { v.tm = Math.min(m.dur, v.tm + dt * m.dur / len * v.spd); let i = Math.floor(v.i); while (i < m.N - 2 && m.T[i + 1] <= v.tm) i++; const w = m.T[i + 1] - m.T[i]; v.i = v.tm >= m.dur ? m.N - 1 : i + (w > 0 ? Math.min(1, Math.max(0, (v.tm - m.T[i]) / w)) : 0); }
+    else v.i = Math.min(m.N - 1, v.i + dt * m.N / len * v.spd);
+    if (v.i >= m.N - 1) { r3Play(v, false); v.ran = false; }
+  }
+  /* Kamera weich nachführen; eigenes Drehen und Zoomen bleibt als Versatz erhalten */
+  const g = r3Goal(v), C = v.c, e = !dt || v.jump ? (v.jump ? 1 : 0) : 1 - Math.exp(-dt * (v.cam === "fly" ? 2.6 : 4)); let mv = 0;
+  if (!C.t) Object.assign(C, g); else {
+    let dy = (g.yaw - C.yaw) % (2 * Math.PI); if (dy > Math.PI) dy -= 2 * Math.PI; if (dy < -Math.PI) dy += 2 * Math.PI;
+    const et = v.cam === "fly" && v.play && v.near ? 1 - Math.exp(-dt * 12) : e; mv = Math.abs(dy) + Math.abs(g.dist - C.dist) + Math.abs(g.pit - C.pit) + Math.hypot(g.t[0] - C.t[0], g.t[1] - C.t[1], g.t[2] - C.t[2]);
+    C.yaw += dy * e; C.pit += (g.pit - C.pit) * e; C.dist += (g.dist - C.dist) * e; C.t = r3Mix(C.t, g.t, et); v.near = Math.abs(g.dist - C.dist) < .3;
+  }
+  v.jump = false; r3Draw(v);
+  if (v.play || mv > .004) r3Kick(v); else v.last = 0;
+}
+function r3Kick(v) { if (v && !v.raf && R3.v === v && !document.hidden) v.raf = requestAnimationFrame(n => r3Frame(v, n)); }
+function r3Draw(v) {
+  const g = v.gl, C = v.c, G = v.geo, c = v.col; if (g.isContextLost() || !C.t) return;
+  const yaw = C.yaw + v.oy, pit = Math.max(.12, Math.min(1.5, C.pit + v.op)), dist = C.dist * v.zoom, cp = Math.cos(pit);
+  const eye = [C.t[0] + Math.sin(yaw) * cp * dist, C.t[1] + Math.sin(pit) * dist, C.t[2] + Math.cos(yaw) * cp * dist], M = r3View(eye, C.t, v.w / v.h, R3_FOV);
+  g.viewport(0, 0, v.cv.width, v.cv.height); g.clearColor(...c.bg, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.disable(g.BLEND);
+  let u = v.pt.u; g.useProgram(v.pt.p); g.uniformMatrix4fv(u.m, false, M); g.uniform3f(u.o, 0, 0, 0); g.uniform1f(u.s, 1);
+  g.uniform3fv(u.lo, c.lo); g.uniform3fv(u.hi, c.hi); g.uniform3fv(u.ln, c.line); g.uniform3fv(u.bg, c.bg); g.uniform1f(u.top, G.top); g.uniform1f(u.iso, G.iso); g.uniform1f(u.off, G.a0mod);
+  g.bindVertexArray(v.mt.a); g.drawElements(g.TRIANGLES, v.mt.n, g.UNSIGNED_INT, 0);
+  u = v.pl.u; g.useProgram(v.pl.p); g.uniformMatrix4fv(u.m, false, M); g.uniform3f(u.o, 0, 0, 0); g.uniform1f(u.s, 1); g.uniform3fv(u.dim, c.dim); g.uniform1f(u.cut, v.ran ? v.i : 1e9); g.uniform1f(u.solo, 0); g.uniform1f(u.al, 1);
+  g.bindVertexArray(v.ml.a); g.drawElements(g.TRIANGLES, v.ml.n, g.UNSIGNED_INT, 0);
+  /* hinter Hügeln verdeckte Abschnitte schwach durchscheinen lassen */
+  g.enable(g.BLEND); g.depthFunc(g.GREATER); g.depthMask(false); g.uniform1f(u.al, .28); g.drawElements(g.TRIANGLES, v.ml.n, g.UNSIGNED_INT, 0); g.depthMask(true); g.depthFunc(g.LESS); g.disable(g.BLEND);
+  const p = r3P(v, v.i), rs = Math.max(.085, dist * .014); g.bindVertexArray(v.ms.a); g.uniform1f(u.al, 1); g.uniform1f(u.solo, 1);
+  g.disable(g.DEPTH_TEST); for (const [col, r] of [[c.bg, 1.35], [c.ink, 1]]) { g.uniform3fv(u.one, col); g.uniform3f(u.o, p[0], p[1] + G.R, p[2]); g.uniform1f(u.s, rs * r); g.drawElements(g.TRIANGLES, v.ms.n, g.UNSIGNED_INT, 0); } g.enable(g.DEPTH_TEST); g.bindVertexArray(null);
+  /* Beschriftung: Start, Ziel und Kilometer; was sich überdeckt, entfällt */
+  const used = []; v.labs.forEach(l => { const q = l.p, w = M[3] * q[0] + M[7] * q[1] + M[11] * q[2] + M[15], X = ((M[0] * q[0] + M[4] * q[1] + M[8] * q[2] + M[12]) / w + 1) / 2 * v.w, Y = (1 - (M[1] * q[0] + M[5] * q[1] + M[9] * q[2] + M[13]) / w) / 2 * v.h;
+    const ok = w > .1 && X > 8 && X < v.w - 8 && Y > 24 && Y < v.h && !used.some(a => Math.abs(a[0] - X) < (a[2] + l.w) / 2 + 3 && Math.abs(a[1] - Y) < 22); if (ok) used.push([X, Y, l.w]);
+    if (ok) l.el.style.transform = `translate(${f1(X)}px,${f1(Y - 12)}px) translate(-50%,-100%)`; if (ok !== l.on) { l.on = ok; l.el.style.visibility = ok ? "visible" : "hidden"; } });
+  r3Hud(v); r3Profile(v);
+}
+function r3Hud(v) {
+  const m = v.m, i = v.i, h = v.hud, gr = r3Lerp(m.grade, i) * 100;
+  const set = (k, t) => { if (h[k] && h[k]._t !== t) { h[k].textContent = t; h[k]._t = t; } };
+  set("km", nf(i * m.step / 1000, 2)); if (m.T) { set("t", fmtT(r3Lerp(m.T, i), m.dur >= 3600)); set("p", fmtP(r3Lerp(m.pace, i))); } set("h", String(Math.round(r3Lerp(m.hr, i)))); set("a", `${Math.round(r3Lerp(m.alt, i))} m`); set("g", `${gr < -.05 ? "−" : gr > .05 ? "+" : ""}${nf(Math.abs(gr), 1)} %`);
+  const r = $("r3Pos"), val = Math.round(i / (m.N - 1) * 1000); if (+r.value !== val) r.value = val;
+  const tx = `Kilometer ${nf(i * m.step / 1000, 1)}`; if (!v.play && r._t !== tx) { r.setAttribute("aria-valuetext", tx); r._t = tx; }
+}
+/* Höhenprofil unten: fertiges Bild je Farbwahl, darüber wandert nur der Zeiger */
+function r3Profile(v) {
+  const cv = $("r3Prof"), dpr = Math.min(2, devicePixelRatio || 1), W = v.pw, H = v.ph; if (!W) return; const c = cv.getContext("2d"), m = v.m;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); v.profBase = null; }
+  if (!v.profBase) {
+    const b = v.profBase = document.createElement("canvas"); b.width = cv.width; b.height = cv.height; const g = b.getContext("2d"); g.scale(dpr, dpr);
+    const a0 = Math.min(...m.alt), r = Math.max(8, Math.max(...m.alt) - a0), Y = i => H - 14 - 6 - (r3Lerp(m.alt, i) - a0) / r * (H - 30);
+    for (let x = 0; x < W; x++) { const i = x / (W - 1) * (m.N - 1), y = Y(i), q = r3Css(v.rgb[Math.round(i)]); g.fillStyle = q; g.globalAlpha = .38; g.fillRect(x, y, 1.05, H - 14 - y); g.globalAlpha = 1; g.fillRect(x, y - 1.5, 1.05, 3); }
+    g.fillStyle = r3Css(v.col.mut); g.font = `11px ${getComputedStyle($("r3Sheet")).fontFamily}`; const km = m.tot / 1000, st = [1, 2, 5, 10].find(s => km / s * 34 <= W) || 20;
+    for (let k = st; k < km - st * .3; k += st) { g.textAlign = "center"; g.fillText(k, k / km * W, H - 2); } g.textAlign = "left"; g.fillText("km", 0, H - 2);
+    v.profY = Y;
+  }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(v.profBase, 0, 0); c.scale(dpr, dpr);
+  if (v.sel) { c.fillStyle = r3Css(v.col.ink); c.globalAlpha = .12; const a = v.sel.a / (m.N - 1) * W; c.fillRect(a, 0, v.sel.b / (m.N - 1) * W - a, H - 14); c.globalAlpha = 1; }
+  const x = Math.max(1, Math.min(W - 1, v.i / (m.N - 1) * W)); c.fillStyle = r3Css(v.col.ink); c.fillRect(x - .75, 0, 1.5, H - 14); c.beginPath(); c.arc(Math.max(4, Math.min(W - 4, x)), v.profY(v.i), 4, 0, 7); c.fill();
+}
+function r3Size(v) {
+  const st = $("r3Stage"), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return; const dpr = Math.min(2, devicePixelRatio || 1);
+  v.w = w; v.h = h; v.cv.width = Math.round(w * dpr); v.cv.height = Math.round(h * dpr); const p = $("r3Prof").parentElement; v.pw = p.clientWidth; v.ph = p.clientHeight;
+  v.up = (v.geo.h > v.geo.w) === (w > h); // lange Seite der Strecke entlang der langen Seite des Fensters
+  if (v.cam === "all") v.jump = true; r3Kick(v);
+}
+function r3Seek(v, i) { v.i = Math.max(0, Math.min(v.m.N - 1, i)); if (v.m.T) v.tm = r3Lerp(v.m.T, v.i); r3Kick(v); }
+function r3Play(v, on) {
+  if (on && v.i >= v.m.N - 1.01) r3Seek(v, 0);
+  v.play = on; if (on) { v.ran = true; v.last = 0; r3Kick(v); }
+  $("r3Play").textContent = on ? "Pause" : "Abspielen";
+}
+function r3Cam(v, k) { v.cam = k; v.oy = v.op = 0; v.zoom = 1; v.near = false; $("r3Cam").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === k))); r3Kick(v); }
+function r3Mode(v, k) { v.mode = k; $("r3Col").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === k))); r3Colors(v); r3Kick(v); }
+const R3_ERR = {no_run: "Zu diesem Rennen habe ich in Coros keinen passenden Lauf gefunden.", no_gl: "Dieses Gerät oder dieser Browser kann die 3D-Ansicht nicht darstellen.", no_gps: "Dieser Lauf enthält keine GPS-Daten."};
+function r3Fail(code, e) { $("r3Msg").hidden = false; $("r3Msg").textContent = R3_ERR[code] || TRACK_ERR[code] || errText(e); }
+async function openR3(id) {
+  const r = S.races[id]; if (!r) return; closeR3(); const seq = ++R3.seq;
+  $("r3Title").textContent = r.name; $("r3Msg").hidden = false; $("r3Msg").textContent = "Strecke wird geladen …"; ["r3Hud", "r3Leg", "r3Side", "r3Labs"].forEach(x => setHTML($(x), ""));
+  $("r3Play").disabled = true; $("r3Play").textContent = "Abspielen"; $("r3Bg").hidden = false;
+  try {
+    const a = await r3Activity(r); if (seq !== R3.seq) return; if (!a) throw {code: "no_run"};
+    const t = await loadTrack(a, true); if (seq !== R3.seq) return;
+    r3Start(r3Model(t));
+  } catch (e) { if (seq === R3.seq) { R3.v = null; r3Fail(e && e.code, e); } }
+}
+function r3Start(m) {
+  /* Neue Zeichenfläche je Öffnen: der alte WebGL-Kontext wird beim Schließen freigegeben */
+  const old = $("r3Cv"), cv = old.cloneNode(false); old.replaceWith(cv);
+  const gl = cv.getContext("webgl2", {antialias: true, alpha: false, powerPreference: "low-power"}); if (!gl) throw {code: "no_gl"};
+  const C = n => r3Rgb(`var(--${n})`), bg = C("bg"), ink = C("ink"), dark = bg[0] + bg[1] + bg[2] < 1.5;
+  const col = {bg, ink, mut: C("muted"), lo: r3Mix(r3Mix(bg, C("accent"), dark ? .1 : .16), ink, dark ? .13 : .04), hi: r3Mix(bg, ink, dark ? .42 : 0), line: r3Mix(bg, ink, dark ? .5 : .42), dim: r3Mix(bg, ink, .35), fast: C("c3"), slow: C("accent-2"), mid: r3Mix(bg, ink, dark ? .88 : .3), z: [1, 2, 3, 4, 5].map(k => C("z" + k))};
+  const pc = m.T ? [...m.pace].sort((a, b) => a - b) : [], avg = m.T ? m.dur / m.tot * 1000 : 0;
+  const span = m.T ? Math.max(.06, Math.min(.35, Math.max(1 - pc[Math.floor(m.N * .05)] / avg, pc[Math.floor(m.N * .95)] / avg - 1))) : .1;
+  const v = R3.v = {m, geo: r3Build(m), cv, gl, col, avg, span, mode: m.T ? "pace" : "hr", cam: "all", i: 0, tm: 0, spd: 1, play: false, ran: false, oy: 0, op: 0, zoom: 1, c: {}, labs: [], hud: {}, spots: r3Spots(m)};
+  r3Gl(v);
+  cv.addEventListener("webglcontextlost", e => { e.preventDefault(); });
+  cv.addEventListener("webglcontextrestored", () => { if (R3.v === v) { r3Gl(v); r3Kick(v); } });
+  setHTML($("r3Hud"), [["km", "km"], ...(m.T ? [["t", "Zeit"], ["p", "Pace"]] : []), ...(m.hasHr ? [["h", "Puls"]] : []), ...(m.hasAlt ? [["a", "Höhe"], ["g", "Steigung"]] : [])].map(([k, l]) => `<div><span>${l}</span><b data-h="${k}"></b></div>`).join(""));
+  $("r3Hud").querySelectorAll("[data-h]").forEach(b => { v.hud[b.dataset.h] = b; });
+  const km = m.tot / 1000, st = km > 30 ? 5 : km > 12 ? 2 : 1, L = [[0, "Start", 1], [m.N - 1, "Ziel", 1]]; for (let k = st; k < km - .15; k += st) L.push([k * 1000 / m.step, k + " km", 0]);
+  if (Math.hypot(v.geo.P[0][0] - v.geo.P[m.N - 1][0], v.geo.P[0][2] - v.geo.P[m.N - 1][2]) < .6) L.splice(0, 2, [0, "Start / Ziel", 1]);
+  setHTML($("r3Labs"), L.map(l => `<span class="r3lab${l[2] ? " se" : ""}">${l[1]}</span>`).join("")); [...$("r3Labs").children].forEach((el, i) => { v.labs.push({el, p: r3P(v, L[i][0]), w: el.offsetWidth, on: null}); });
+  const sp = v.spots;
+  setHTML($("r3Side"), `<h3>${sp.length ? "Wo die Zeit blieb" : "Gleichmäßig gelaufen"}</h3>${sp.length ? `<div class="r3spots">${sp.map((s, i) => `<button class="r3spot" type="button" data-spot="${i}" aria-pressed="false"><b>${s.kind === "drop" ? "Größter Einbruch" : "Anstieg"} · ${s.name}</b><span>${m.hasAlt ? `${s.gain < 0 ? "−" : "+"}${nf(Math.abs(s.gain))} m` : ""}${m.T ? `${m.hasAlt ? " · " : ""}${fmtP(s.pace)}/km · ${r3Lost(s)}` : ""}</span></button>`).join("")}</div>` : ""}<p class="note">${m.hasAlt ? `${m.T ? "Verglichen mit gleichmäßiger Anstrengung; die Steigung ist eingerechnet (Schätzung). " : ""}${v.geo.ex > 1 ? `Höhen ${nf(v.geo.ex, v.geo.ex % 1 ? 1 : 0)}-fach überhöht, ` : ""}Gelände neben der Strecke geschätzt.` : "Die Aufzeichnung enthält keine Höhen, die Strecke ist deshalb flach."}</p>`);
+  $("r3Col").hidden = !(m.T && m.hasHr); $("r3Spd").textContent = "1×"; $("r3Play").disabled = false; $("r3Msg").hidden = true;
+  $("r3Col").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === v.mode))); r3Cam(v, "all");
+  v.ro = new ResizeObserver(() => { if (R3.v === v) r3Size(v); }); v.ro.observe($("r3Stage"));
+  /* Drehen mit Maus oder Finger, Zoom mit Rad oder zwei Fingern */
+  const pt = new Map(); let pd = 0; const gap = () => { const [a, b] = [...pt.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, zoom = k => { v.zoom = Math.max(.25, Math.min(2.2, v.zoom * k)); r3Kick(v); };
+  cv.addEventListener("pointerdown", e => { try { cv.setPointerCapture(e.pointerId); } catch {} pt.set(e.pointerId, [e.clientX, e.clientY]); if (pt.size === 2) pd = gap(); });
+  cv.addEventListener("pointermove", e => { const o = pt.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; pt.set(e.pointerId, n); if (pt.size === 1) { v.oy -= (n[0] - o[0]) * .007; v.op = Math.max(-1.2, Math.min(1.2, v.op + (n[1] - o[1]) * .005)); r3Kick(v); } else if (pt.size === 2) { const d = gap(); if (d > 0 && pd > 0) zoom(pd / d); pd = d; } });
+  ["pointerup", "pointercancel"].forEach(x => cv.addEventListener(x, e => { pt.delete(e.pointerId); }));
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .0012)); }, {passive: false});
+  r3Size(v);
+}
+function closeR3() {
+  R3.seq++; const v = R3.v; R3.v = null;
+  if (v) { cancelAnimationFrame(v.raf); if (v.ro) v.ro.disconnect(); const x = v.gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }
+  $("r3Bg").hidden = true; const sh = $("r3Sheet"); sh.classList.remove("full"); if (document.fullscreenElement === sh) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-r3]"); if (b) openR3(b.dataset.r3); });
+$("r3Bg").addEventListener("click", ev => {
+  const t = ev.target, v = R3.v;
+  if (t === $("r3Bg") || t.closest("#r3X")) { closeR3(); return; }
+  if (t.closest("#r3Full")) { const sh = $("r3Sheet"), on = !document.fullscreenElement && !sh.classList.contains("full"); sh.classList.toggle("full", on);
+    try { if (on && sh.requestFullscreen) sh.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} return; }
+  if (!v) return;
+  if (t.closest("#r3Play")) { r3Play(v, !v.play); return; }
+  if (t.closest("#r3Spd")) { v.spd = v.spd >= 4 ? 1 : v.spd * 2; $("r3Spd").textContent = v.spd + "×"; return; }
+  const c = t.closest("[data-c]"); if (c) { r3Mode(v, c.dataset.c); return; }
+  const k = t.closest("[data-k]"); if (k) { r3Cam(v, k.dataset.k); return; }
+  const s = t.closest("[data-spot]"); if (s) { v.sel = v.spots[+s.dataset.spot]; $("r3Side").querySelectorAll("[data-spot]").forEach(b => b.setAttribute("aria-pressed", String(b === s))); r3Play(v, false); v.ran = false; r3Seek(v, v.sel.a); r3Cam(v, "fly"); }
+});
+$("r3Pos").addEventListener("input", e => { const v = R3.v; if (v) { r3Play(v, false); r3Seek(v, e.target.value / 1000 * (v.m.N - 1)); } });
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) $("r3Sheet").classList.remove("full"); });
+document.addEventListener("visibilitychange", () => { const v = R3.v; if (v && !document.hidden) { v.last = 0; r3Kick(v); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("r3Bg").hidden && !document.fullscreenElement) closeR3(); });
+
 /* ============ Alles rendern ============ */
 function renderAll() {
   renderToday(); renderBriefing(); renderAna(); renderActivities(); renderPlan(); renderRaces();
@@ -5729,6 +6121,7 @@ const OVERLAYS = {
   askBg: () => closeAsk(),
   fuelBg: () => closeFuel(),
   secBg: () => closeSec(),
+  r3Bg: () => closeR3(),
 };
 new MutationObserver(() => {
   for (const id of Object.keys(OVERLAYS)) {
