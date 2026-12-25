@@ -18,7 +18,7 @@ for(const [w,h] of VPS){const touch=w<=1024;
  await p.close();}
 // leerer Bestand: Übernahme der Coros-Liste
 const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});await p.addInitScript(()=>{const o=JSON.parse(localStorage.getItem("lz-settings")||"{}");o.layout="long";o.skinV=2;if(o.splash===undefined)o.splash=false;localStorage.setItem("lz-settings",JSON.stringify(o));});await p.goto('http://localhost:8765/empty.html#schuhe');await p.waitForTimeout(1800);
-await p.screenshot({path:'empty-390.png'});await p.click('[data-shseed]');await p.waitForTimeout(800);
+await p.evaluate(()=>closeAsk());await p.waitForTimeout(200);await p.screenshot({path:'empty-390.png'});await p.click('[data-shseed]');await p.waitForTimeout(800);
 const n=await p.evaluate(()=>Object.keys(window.__store.shoes||{}).length);const ask=await p.evaluate(()=>!document.getElementById('askBg').hidden);
 await p.screenshot({path:'seeded-390.png',fullPage:true});
 // Schuhwahl vor dem Lauf auf Heute

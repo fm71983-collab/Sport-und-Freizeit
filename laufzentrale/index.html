@@ -1116,6 +1116,24 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
 @media (max-width:640px){.sf-use{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-use .sf-ck{min-height:44px}}
 
 /* Schuh in den Aktivitätsdetails (v48) */
+.x-tiles{grid-template-columns:repeat(auto-fit,minmax(min(30%,120px),1fr));gap:8px;margin:8px 0 10px}
+.x-tiles:has(> :nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:560px){.x-tiles:has(> :nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.x-tiles .dm{padding:8px 10px}.x-tiles .dm .v{font-size:20px}
+@media(max-width:640px){.x-tiles .dm .v{font-size:17px}.x-tiles .dm .l,.x-tiles .dm .s{font-size:11.5px}}
+.x-sub{margin-top:14px}
+.fb{display:grid;gap:6px;min-width:0}.ask-row .fb,.ask-row.one > *{grid-column:1/-1}
+.fb-r{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:center}.fb-l{font-size:13px;color:var(--muted);font-weight:600}
+.seg.fb-s{margin:0;padding:3px;gap:2px}.seg.fb-s button{padding:6px 2px;font-size:13px;min-width:0}
+.fb-box{margin:0 0 14px;max-width:560px}.fb-box .fb{margin-top:6px}
+@media(max-width:400px){.fb-r{grid-template-columns:72px minmax(0,1fr);gap:4px}.seg.fb-s button{font-size:12px;letter-spacing:-.02em}}
+.fuel-b{padding:4px 18px 18px}.fuel-l{display:grid;gap:6px}
+.fuel-i{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface-2);color:var(--ink);min-height:44px}
+.fuel-i b{display:block;font-size:14px}.fuel-i small{font-size:12px;color:var(--muted)}.fuel-i .num{font-size:20px;white-space:nowrap}
+.fuel-o{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;margin:0 0 14px}.fuel-o .seg{margin-top:4px}.fuel-o input{width:100%;margin-top:4px;min-height:44px}
+@media(max-width:520px){.fuel-o{grid-template-columns:1fr 1fr}.fuel-o > div{grid-column:1/-1}}
+.fuel-t{list-style:none;margin:6px 0 14px;padding:0}.fuel-t li{display:grid;grid-template-columns:76px 58px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.fuel-x{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
+.ms-next{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;font-size:14px}
 .dm-shoe .v{font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-shoe select{width:100%;margin-top:6px;padding:5px 8px;font-size:13px}
 @media (max-width:640px){.dm-shoe select{min-height:40px;font-size:12.5px;padding:4px 6px}}
@@ -1246,6 +1264,7 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
         <div class="panel-head"><div><div class="eyebrow">Belastung</div><h3>Akut vs. chronisch</h3></div><span class="small muted" id="loadNote"></span></div>
         <div id="loadChart"><div class="skeleton">Lade …</div></div>
         <div class="legend"><span><i style="background:var(--accent-2)"></i>kurzfristig (7 Tage)</span><span><i style="background:var(--c3)"></i>langfristig (42 Tage)</span></div>
+        <div id="monoBox" class="x-sub"></div>
       </div>
       <div class="panel">
         <div class="panel-head"><div><div class="eyebrow">Umfang</div><h3>Kilometer pro Woche</h3></div><span class="small muted" id="volNote"></span></div>
@@ -1283,6 +1302,14 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
       <div class="panel-head"><div><div class="eyebrow">Laufökonomie</div><h3>Tempo und Puls</h3></div><span class="small muted">rechts = schneller · unten = niedriger Puls</span></div>
       <div id="scatter"><div class="skeleton">Lade …</div></div>
       <div class="legend"><span><i class="sq" style="border-radius:50%"></i>draußen</span><span><i class="sq" style="border-radius:50%;background:var(--c3)"></i>Laufband</span><span><i class="sq" style="border-radius:50%;background:var(--accent-2)"></i>letzter Lauf</span><span><i class="dash"></i>Trend</span><span>Punktgröße = Distanz</span></div>
+    </div>
+    <div class="panel mt">
+      <div class="panel-head"><div><div class="eyebrow">Erholung nach dem Stopp</div><h3>Pulserholung</h3></div><span class="small muted" id="hrrNote"></span></div>
+      <div id="hrrBox"><div class="skeleton">Lade …</div></div>
+    </div>
+    <div class="panel mt">
+      <div class="panel-head"><div><div class="eyebrow">Eddington-Zahl</div><h3>Meilensteine</h3></div><span class="small muted" id="msNote"></span></div>
+      <div id="msBox"><div class="skeleton">Lade …</div></div>
     </div>
     <div class="panel mt" id="actDetail" hidden></div>
     <div class="panel mt">
@@ -1330,6 +1357,10 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
     <div class="panel mt" id="reviewPanel" hidden>
       <div class="panel-head"><div><div class="eyebrow">Wochenfazit</div><h3 id="reviewTitle">Letzte Woche</h3></div><button class="btn ghost" type="button" id="reviewRedo">Neu erstellen</button></div>
       <div class="ai" id="reviewText" style="margin-top:0"></div>
+    </div>
+    <div class="panel mt">
+      <div class="panel-head"><div><div class="eyebrow">Gels und Trinken</div><h3>Verpflegung</h3></div><span class="small muted" id="fuelNote"></span></div>
+      <div id="fuelList"><div class="skeleton">Lade …</div></div>
     </div>
     <div class="plan-grid mt">
       <div class="panel">
@@ -1409,6 +1440,15 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
       <p class="note">Für die Pulszonen in der Lauf-Detailansicht. Die App übernimmt ihn automatisch: Misst Coros in deinen Läufen einen höheren plausiblen Puls als den gespeicherten, wird er übernommen. Kurze Sensor-Ausreißer werden herausgefiltert. Ein eigener Wert hier hat Vorrang; Feld leeren, um wieder den automatischen Wert zu nutzen.</p>
       <div class="actions" style="margin-top:8px"><input id="hfmaxIn" type="number" min="150" max="220" inputmode="numeric" style="width:120px" placeholder="aus Coros"><span class="small muted" id="hfmaxHint"></span></div>
     </div>
+    <div class="set-sec"><h3>Fragen nach dem Lauf</h3>
+      <div class="seg" id="askPick"><button type="button" data-aq="on" aria-pressed="false">Beim Öffnen fragen</button><button type="button" data-aq="off" aria-pressed="false">Aus</button></div>
+    </div>
+    <div class="set-sec"><h3>Datensicherung</h3>
+      <p class="note">Sichert alles, was die App selbst speichert (Plan, Rennen, Schuhe, Antworten, Analysen, Einstellungen), in eine Datei. <span id="bkInfo"></span></p>
+      <div class="actions" style="margin-top:8px"><button class="btn primary" type="button" id="bkSave">Daten sichern</button><button class="btn" type="button" id="bkLoad">Sicherung einspielen</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+      <div class="confirm" id="bkAsk" hidden><span id="bkAskT"></span><div class="actions"><button class="btn primary" type="button" id="bkYes">Ja, einspielen</button><button class="btn" type="button" id="bkNo">Abbrechen</button></div></div>
+      <p class="note" id="bkMsg" role="status"></p>
+    </div>
     <p class="note" id="setSaved" style="margin-top:16px">Deine Auswahl wird gespeichert und gilt auch auf deinen anderen Geräten.</p>
   </div>
 </div>
@@ -1421,6 +1461,7 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
   <div class="yr-body" id="yrBody"></div></div></div>
 <div class="sheet-bg" id="askBg" hidden><div class="sheet asksheet" id="askSheet" role="dialog" aria-modal="true" aria-labelledby="askTitle"></div></div>
 <div class="sheet-bg" id="shoeBg" hidden><div class="sheet shsheet" id="shoeSheet" role="dialog" aria-modal="true" aria-labelledby="sfTitle"></div></div>
+<div class="sheet-bg" id="fuelBg" hidden><div class="sheet shsheet" id="fuelSheet" role="dialog" aria-modal="true" aria-labelledby="fuelTitle"><div class="sh-bar"><h2 id="fuelTitle">Verpflegung</h2><div class="sh-bar-b"><button class="iconbtn" type="button" data-fuelfull aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="iconbtn" type="button" data-fuelx aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="fuel-b" id="fuelBody"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="keybar" id="keybar" hidden><span class="kb-hint" id="kbHint"></span><div class="kb-keys" id="kbKeys"></div><button type="button" class="kb-done" data-kb="done">Fertig</button></div>
 <div class="daypop" id="dayPop" role="dialog" aria-label="Tagesübersicht" hidden></div>
@@ -1581,7 +1622,12 @@ function parseHrv(text) {
   let m; while ((m = re.exec(String(text)))) out[m[1]] = {date: m[1], avg: +m[2], eval: m[3].trim(), lo: +m[4], hi: +m[5], base: +m[6]};
   return out;
 }
-function parseRhr(text) { const out = {}; const re = /(\d{4}-\d{2}-\d{2}):\s*(\d+)\s*bpm/g; let m; while ((m = re.exec(String(text)))) out[m[1]] = +m[2]; return out; }
+/* Tagesblöcke „--- JJJJMMTT ---“ mit „Test RHR: 51 bpm“ (Tage ohne Messung fehlen) */
+function parseRhr(text) {
+  const out = {};
+  String(text).split(/\n?(?=---\s*\d{8}\s*---)/).forEach(b => { const d = b.match(/---\s*(\d{4})(\d{2})(\d{2})\s*---/), v = b.match(/Test RHR:\s*(\d+)\s*bpm/); if (d && v) out[`${d[1]}-${d[2]}-${d[3]}`] = +v[1]; });
+  return out;
+}
 function parseSleep(text) {
   const out = {};
   String(text).split(/\n(?=\d{4}-\d{2}-\d{2}\s*\n)/).forEach(b => {
@@ -1693,11 +1739,11 @@ const LOADERS = {
     const parts = await Promise.all(windowsBack(28, 7).map(([a, b]) => coros("querySleepHrv", {startDate: compact(a), endDate: compact(b), days: 7})));
     return Object.assign({}, ...parts.map(p => parseHrv(asText(p))));
   },
-  rhr: async () => parseRhr(asText(await coros("queryRestingHeartRate", {days: 35}))),
+  rhr: async () => parseRhr(asText(await coros("queryDailyHealthData", {days: 35, metrics: "heartRate"}))),
   sleep: async () => parseSleep(asText(await coros("querySleepOverview", {days: 7}))),
-  recovery: async () => parseRecovery(asText(await coros("queryRecoveryStatus", {}))),
-  load: async () => parseLoad(asText(await coros("queryTrainingLoadAssessment", {days: 28}))),
-  fitness: async () => parseFitness(asText(await coros("queryFitnessAssessmentOverview", {}))),
+  recovery: async () => parseRecovery(asText(await coros("queryEvoLab", {section: "recovery"}))),
+  load: async () => parseLoad(asText(await coros("queryEvoLab", {section: "trainingLoad", days: 28}))),
+  fitness: async () => parseFitness(asText(await coros("queryEvoLab", {section: "overview"}))),
   user: async () => parseUser(asText(await coros("queryUserInfo", {})))
 };
 async function loadAll() {
@@ -1721,7 +1767,7 @@ async function loadAll() {
   detectRaceResults();
   if (S.records) loadHfCoros();
   autoAI(); rpReady();
-  scanEfforts(); ensureYear(); maybeAskShoes();
+  scanEfforts(); ensureYear(); scanDetails();
 }
 $("refreshBtn").addEventListener("click", async () => {
   refreshMode = true; $("refreshBtn").disabled = true; $("refreshBtn").classList.add("spin");
@@ -1757,6 +1803,8 @@ function applySettings() {
   $("hfmaxIn").value = S.settings.hfmax || "";
   $("hfmaxHint").textContent = hfHint();
   document.querySelectorAll("#splashPick button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.sp === "on") === (S.settings.splash !== false) ? "true" : "false"));
+  document.querySelectorAll("#askPick button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.aq === "on") === (S.settings.askFb !== false) ? "true" : "false"));
+  if (typeof bkState === "function") bkState();
   tintRunPotential();
 }
 document.querySelectorAll("#splashPick button").forEach(b => b.addEventListener("click", () => { S.settings.splash = b.dataset.sp === "on"; applySettings(); saveSettings(); }));
@@ -2408,6 +2456,8 @@ async function openActivity(label) {
   box.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
   try {
     if (!S.laps[label]) S.laps[label] = parseLaps(await coros("queryActivityLapData", {labelId: label, sportType: a.sport}));
+    try { await ensureDetail(a); } catch {}
+    if (S.selected !== label) return;
     renderActivityDetail(a, S.laps[label]);
   } catch (e) { box.innerHTML = `<h3>${esc(a.title || a.sportName)}</h3><div class="err">${esc(errText(e))}</div>`; }
 }
@@ -2418,7 +2468,8 @@ function similarRuns(a) {
 // Puls-Drift: wie stark das Verhältnis Tempo/Puls in der 2. Hälfte nachlässt (unter 5 % = gute Grundlagenausdauer)
 function driftOf(splits) {
   const full = splits.filter(s => s.km >= 0.99 && s.hr && s.pace).slice(1); if (full.length < 7) return null;
-  const h = Math.floor(full.length / 2); const ef = arr => arr.reduce((s, x) => s + 1000 / x.pace / x.hr, 0) / arr.length;
+  const flat = full.every(s => s.gap > 0); // höhenbereinigte Pace nur, wenn Coros sie für alle Kilometer liefert
+  const h = Math.floor(full.length / 2); const ef = arr => arr.reduce((s, x) => s + 1000 / (flat ? x.gap : x.pace) / x.hr, 0) / arr.length;
   const a = ef(full.slice(0, h)), b = ef(full.slice(full.length - h));
   return (a - b) / a * 100;
 }
@@ -2429,10 +2480,10 @@ function actShoeCell(a) {
   const calc = S._shoeCalc || shoeCalc(); S._shoeCalc = calc;
   const as = calc.assign[a.label] || {}; const o = S.shoeRuns[a.label] || {};
   const cur = as.shoe && S.shoes[as.shoe];
-  const how = o.shoe === "none" ? "ohne Zuordnung" : as.manual ? "von dir zugeordnet" : as.day ? "vor dem Lauf gewählt" : "automatisch";
+  const how = o.shoe === "none" ? "ohne Zuordnung" : as.manual ? "von dir zugeordnet" : as.coros ? "aus Coros" : as.day ? "vor dem Lauf gewählt" : "automatisch";
   const opts = Object.values(S.shoes).filter(x => x.status !== "retired" || x.id === as.shoe);
-  return `<div class="dm dm-shoe" id="actShoe"><div class="l">Schuh</div><div class="v">${cur ? esc(shoeName(cur)) : "–"}</div><div class="s">${how}</div>
-    <label class="sr-only" for="ads-${esc(a.label)}">Schuh ändern</label><select id="ads-${esc(a.label)}" data-actshoe="${esc(a.label)}"><option value="">${as.shoe && !as.manual ? "Automatisch: " + esc(shoeName(S.shoes[as.shoe])) : "Automatisch"}</option>${opts.map(x => `<option value="${esc(x.id)}"${o.shoe === x.id ? " selected" : ""}>${esc(shoeName(x))}</option>`).join("")}<option value="none"${o.shoe === "none" ? " selected" : ""}>ohne Schuh-Zählung</option></select></div>`;
+  return `<div class="dm dm-shoe" id="actShoe"><div class="l">Schuh</div><div class="v">${cur ? esc(shoeName(cur)) : "–"}</div><div class="s">${how}${(() => { const d = S.details[a.label]; return d && (d.gear || d.gearModel) && !gearShoe(a.label) ? ` · in Coros: ${esc(d.gear || d.gearModel)}` : ""; })()}</div>
+    <label class="sr-only" for="ads-${esc(a.label)}">Schuh ändern</label><select id="ads-${esc(a.label)}" data-actshoe="${esc(a.label)}"><option value="">${as.shoe && !as.manual ? (as.coros ? "Aus Coros: " : "Automatisch: ") + esc(shoeName(S.shoes[as.shoe])) : "Automatisch"}</option>${opts.map(x => `<option value="${esc(x.id)}"${o.shoe === x.id ? " selected" : ""}>${esc(shoeName(x))}</option>`).join("")}<option value="none"${o.shoe === "none" ? " selected" : ""}>ohne Schuh-Zählung</option></select></div>`;
 }
 document.addEventListener("change", async ev => {
   const sel = ev.target.closest("[data-actshoe]"); if (!sel) return;
@@ -2448,7 +2499,7 @@ function renderActivityDetail(a, laps) {
   const kv = `<div class="detail-metrics">${dm("Distanz", km1(a.dist), "km")}${dm("Zeit", fmtT(a.dur))}
     ${isRun ? dm("Ø Pace", fmtP(a.pace), "/km", tot && tot.gap ? `bereinigt ${fmtP(tot.gap)}` : "") : dm("Ø Tempo", a.speed ? nf(a.speed, 1) : "–", "km/h")}
     ${dm("Ø Puls", a.hr || "–", "bpm", tot && tot.maxHr ? `max ${tot.maxHr}` : "")}
-    ${tot ? dm("Höhenmeter", "+" + nf(tot.up), "m", `−${nf(tot.down)} m`) : ""}${tot && tot.cad ? dm("Kadenz", tot.cad, "spm") : ""}${(() => { const d = isRun ? driftOf(splits) : null; if (d == null) return ""; const c = d < 5 ? "good" : d < 8 ? "warn" : "bad"; return dm(`Puls-Drift <span class="pill ${c}" style="margin-left:4px">${d < 5 ? "stabil" : d < 8 ? "mäßig" : "hoch"}</span>`, (d >= 0 ? "+" : "") + nf(d, 1), "%", "2. vs. 1. Hälfte"); })()}</div>`;
+    ${tot ? dm("Höhenmeter", "+" + nf(tot.up), "m", `−${nf(tot.down)} m`) : ""}${tot && tot.cad ? dm("Kadenz", tot.cad, "spm") : ""}${(() => { const d = isRun ? driftOf(splits) : null; if (d == null) return ""; const c = d < 5 ? "good" : d < 8 ? "warn" : "bad"; return dm(`Puls-Drift <span class="pill ${c}" style="margin-left:4px">${d < 5 ? "stabil" : d < 8 ? "mäßig" : "hoch"}</span>`, (d >= 0 ? "+" : "") + nf(d, 1), "%", splits.every(s => s.gap > 0) ? "höhenbereinigt, 2. vs. 1. Hälfte" : "2. vs. 1. Hälfte"); })()}</div>`;
   let simHtml = "";
   if (sim.length) {
     const avgHr = sim.reduce((s, x) => s + x.hr, 0) / sim.length; const diff = a.hr - avgHr;
@@ -2461,7 +2512,7 @@ function renderActivityDetail(a, laps) {
   const table = splits.length ? `<details style="margin-top:14px"><summary>Alle Splits als Tabelle</summary><div style="margin-top:8px"><table class="resp"><thead><tr><th>km</th><th class="n">Zeit</th>${isRun ? `<th class="n">Pace</th><th class="n">bereinigt</th>` : `<th class="n">km/h</th>`}<th class="n">Ø Puls</th><th class="n">max</th><th class="n">hoch</th><th class="n">runter</th>${isRun ? `<th class="n">spm</th>` : ""}</tr></thead><tbody>${splits.map((s, i) =>
     `<tr><td class="wide" data-l="km">km ${i + 1}${s.km < 0.99 ? ` <span class="muted small">(${nf(s.km * 1000)} m)</span>` : ""}</td><td class="n" data-l="Zeit">${fmtT(s.time)}</td>${isRun ? `<td class="n" data-l="Pace">${fmtP(s.pace)}</td><td class="n" data-l="bereinigt">${s.gap ? fmtP(s.gap) : "–"}</td>` : `<td class="n" data-l="km/h">${s.time ? nf(s.km / (s.time / 3600), 1) : "–"}</td>`}<td class="n" data-l="Ø Puls">${s.hr || "–"}</td><td class="n" data-l="max">${s.maxHr || "–"}</td><td class="n" data-l="hoch">${nf(s.up)}</td><td class="n" data-l="runter">${nf(s.down)}</td>${isRun ? `<td class="n" data-l="spm">${s.cad || "–"}</td>` : ""}</tr>`).join("")}</tbody></table></div></details>` : `<div class="skeleton">Keine Splits verfügbar.</div>`;
   const route = hasGps(a) ? `<div class="route"><div class="route-head"><div class="eyebrow">Strecke · Farbe = Pulszone</div><span class="small" id="routeLink"></span></div><div class="routemap" id="routeMap"><div class="skeleton" style="padding:16px">Lade Strecke …</div></div></div>` : "";
-  box.innerHTML = head + kv.replace(/<\/div>\s*$/, actShoeCell(a) + "</div>") + route + simHtml + charts + table + `<div class="ai" id="aiRun" hidden></div>`; box._h = null;
+  box.innerHTML = head + kv.replace(/<\/div>\s*$/, () => actExtraCells(a) + actShoeCell(a) + "</div>") + actFbHtml(a) + route + simHtml + charts + table + `<div class="ai" id="aiRun" hidden></div>`; box._h = null;
   if (route) showRoute(a);
   if (splits.length) {
     chartInto($("splitChart"), W => splitChart(W, splits, isRun));
@@ -2919,6 +2970,7 @@ function openEditor(day) {
       <button class="btn primary" type="button" id="edSave">Speichern</button>
       ${S.plan[day] ? `<button class="btn" type="button" id="edDelete">Löschen</button>` : ""}
       ${canSend ? `<button class="btn" type="button" id="edSend">An Coros senden</button>` : ""}
+      ${S.plan[day] && day >= TODAY && fuelable("d:" + day) ? `<button class="btn" type="button" data-fuel="d:${day}">Verpflegung</button>` : ""}
       <span class="small muted" id="edMsg">${p.sentToCoros ? `Zuletzt an Coros gesendet am ${esc(p.sentToCoros.slice(0, 10).split("-").reverse().join("."))}` : ""}</span>
     </div>
     <div id="edConfirm"></div>`;
@@ -3245,7 +3297,7 @@ function renderRaces() {
       ${raceHistHtml(r, f)}
       ${S.pace && S.pace.id === r.id ? paceHtml(r, f) : ""}
       ${S.q && S.q.id === r.id && !S.q.isNew ? `<div class="raceq">${questionsHtml(r, S.q)}</div>` :
-        `<div class="ractions"><button class="btn link" type="button" data-qopen="${esc(r.id)}">${r.intent ? "Vorhaben" : "Vorhaben?"}</button>${f ? `<button class="btn link" type="button" data-pace="${esc(r.id)}">${S.pace && S.pace.id === r.id ? "Einteilung zu" : "Einteilung"}</button>` : ""}${r.bg || bgState.loading[r.id] ? "" : `<button class="btn link" type="button" data-bg="${esc(r.id)}">Hintergrund</button>`}<button class="btn link" type="button" data-optional="${esc(r.id)}" title="${r.optional ? "Rennen fest einplanen" : "Als optional markieren: Prognosen laufen weiter, der Plan richtet sich nicht danach"}">${r.optional ? "Fest einplanen" : "Optional"}</button>${r.intent && !r.optional ? `<button class="btn link" type="button" data-adj="${esc(r.id)}">Plan anpassen</button>` : ""}<button class="btn link" type="button" data-hist="${esc(r.id)}">${r.history && r.history.length ? "Historie" : "Schon gelaufen?"}</button><button class="btn link del" type="button" data-delrace="${esc(r.id)}">Löschen</button></div>`}
+        `<div class="ractions"><button class="btn link" type="button" data-qopen="${esc(r.id)}">${r.intent ? "Vorhaben" : "Vorhaben?"}</button>${f ? `<button class="btn link" type="button" data-pace="${esc(r.id)}">${S.pace && S.pace.id === r.id ? "Einteilung zu" : "Einteilung"}</button>` : ""}${fuelable("r:" + r.id) ? `<button class="btn link" type="button" data-fuel="r:${esc(r.id)}">Verpflegung</button>` : ""}${r.bg || bgState.loading[r.id] ? "" : `<button class="btn link" type="button" data-bg="${esc(r.id)}">Hintergrund</button>`}<button class="btn link" type="button" data-optional="${esc(r.id)}" title="${r.optional ? "Rennen fest einplanen" : "Als optional markieren: Prognosen laufen weiter, der Plan richtet sich nicht danach"}">${r.optional ? "Fest einplanen" : "Optional"}</button>${r.intent && !r.optional ? `<button class="btn link" type="button" data-adj="${esc(r.id)}">Plan anpassen</button>` : ""}<button class="btn link" type="button" data-hist="${esc(r.id)}">${r.history && r.history.length ? "Historie" : "Schon gelaufen?"}</button><button class="btn link del" type="button" data-delrace="${esc(r.id)}">Löschen</button></div>`}
     </article>`;
   }).join("") || `<div class="panel"><div class="skeleton">Keine anstehenden Rennen.</div></div>`;
   const asking = all.filter(r => !r.result && r.resultCand).sort((a, b) => b.date.localeCompare(a.date));
@@ -3933,8 +3985,8 @@ async function loadDb() {
     S.forecasts = {}; fc.docs.forEach(d => { S.forecasts[d.id] = d.data(); });
     S.dbReady = true;
   } catch (e) { S.dbError = true; }
-  await Promise.all([loadEfforts(), loadShoes()]);
-  renderAll(); await maybeSnapshotForecasts(); detectRaceResults(); autoAI(); rpReady();
+  await Promise.all([loadEfforts(), loadShoes(), loadDetails()]); S.detLoaded = true;
+  renderAll(); await maybeSnapshotForecasts(); detectRaceResults(); autoAI(); rpReady(); scanDetails();
 }
 
 /* ============ Claude-Analyse ============ */
@@ -3945,7 +3997,7 @@ function contextBlock() {
   const f = S.fitness ? `VO2max ${S.fitness.vo2}, Schwelle ${fmtP(S.fitness.thr)}/km, Coros-Prognosen 10 km ${fmtT(S.fitness.p10)}, HM ${fmtT(S.fitness.phm, true)}, M ${fmtT(S.fitness.pm, true)}` : "n/a";
   const races = Object.values(S.races).filter(isUpcoming).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4).map(x => `${x.date} ${x.name}${x.optional ? " [OPTIONAL, noch unsicher: Training NICHT darauf ausrichten, kein Tapering]" : ""}${x.history && x.history.length ? ` [schon gelaufen: ${x.history.map(h => `${h.date.slice(0, 4)} in ${fmtT(h.dur, true)}`).join(", ")}]` : ""} (${x.dist} km${x.goal ? ", Ziel " + fmtT(x.goal, x.dist > 20) : ""}${x.intent ? ", Vorhaben: " + (INTENT[x.intent] || x.intent) + (x.intentNote ? " – " + x.intentNote : "") : ""})`).join("; ");
   const nrr = nextMainRace(); const rrx = nrr && raceReadiness(nrr);
-  return `${rrx ? `Rennbereitschaft für ${nrr.name}: ${rrx.pct} % (Ø 6 Wochen ${nf(rrx.vol)} von ${rrx.V} km/Woche, längster Lauf 8 Wochen ${km1(rrx.longest)} von ${rrx.Lr} km).\n` : ""}Heute: ${TODAY}. Bereitschaft: ${r.state} (${r.items.map(i => i.txt).join("; ")}).\nHRV: ${hrv}\nRuhepuls: ${rhr}\nLeistung: ${f}\nNächste Rennen: ${races}${recentResultsTxt() ? "\nLetzte Rennergebnisse: " + recentResultsTxt() : ""}`;
+  return `${rrx ? `Rennbereitschaft für ${nrr.name}: ${rrx.pct} % (Ø 6 Wochen ${nf(rrx.vol)} von ${rrx.V} km/Woche, längster Lauf 8 Wochen ${km1(rrx.longest)} von ${rrx.Lr} km).\n` : ""}Heute: ${TODAY}. Bereitschaft: ${r.state} (${r.items.map(i => i.txt).join("; ")}).\nHRV: ${hrv}\nRuhepuls: ${rhr}\nLeistung: ${f}\nNächste Rennen: ${races}${recentResultsTxt() ? "\nLetzte Rennergebnisse: " + recentResultsTxt() : ""}${selfCtx()}`;
 }
 const AI_SYS = "Du bist ein erfahrener Laufcoach. Antworte auf Deutsch, knapp und konkret (höchstens 180 Wörter), ohne Markdown-Überschriften. Nutze nur die gelieferten Daten und erfinde nichts. Ziel: maximaler sportlicher Erfolg ohne Verletzung.";
 async function runSample(box, prompt, btn) {
@@ -3963,7 +4015,7 @@ function aiRun(a, splits, sim) {
   const sp = splits.map((s, i) => `km${i + 1}: ${fmtP(s.pace)}${s.gap ? " (bereinigt " + fmtP(s.gap) + ")" : ""}, Puls ${s.hr}, +${s.up}/-${s.down} m`).join("\n");
   const simTxt = sim.map(x => `${x.date} ${x.title}: ${km1(x.dist)} km ${fmtP(x.pace)}/km Puls ${x.hr}`).join("; ");
   const plan = S.plan[a.date];
-  runSample($("aiRun"), `Bewerte diesen Lauf: Was war gut, was fällt auf, was folgt daraus für die nächsten Tage?\n${contextBlock()}\nGeplant war: ${plan ? `${plan.title} (${TYPE_LABEL[plan.type]}, ${plan.km || "?"} km${plan.details ? ", " + plan.details : ""})` : "nichts"}.\nLauf ${a.date} ${a.sportName} „${a.title}“: ${km1(a.dist)} km in ${fmtT(a.dur)}, Ø ${a.isRun ? fmtP(a.pace) + "/km" : nf(a.speed, 1) + " km/h"}, Ø Puls ${a.hr}.\nSplits:\n${sp}\nÄhnliche Läufe: ${simTxt || "keine"}`, $("aiRunBtn"));
+  runSample($("aiRun"), `Bewerte diesen Lauf: Was war gut, was fällt auf, was folgt daraus für die nächsten Tage?\n${contextBlock()}\nGeplant war: ${plan ? `${plan.title} (${TYPE_LABEL[plan.type]}, ${plan.km || "?"} km${plan.details ? ", " + plan.details : ""})` : "nichts"}.\nLauf ${a.date} ${a.sportName} „${a.title}“: ${km1(a.dist)} km in ${fmtT(a.dur)}, Ø ${a.isRun ? fmtP(a.pace) + "/km" : nf(a.speed, 1) + " km/h"}, Ø Puls ${a.hr}.\n${actExtraTxt(a)}\nSplits:\n${sp}\nÄhnliche Läufe: ${simTxt || "keine"}`, $("aiRunBtn"));
 }
 $("aiWeekBtn").addEventListener("click", () => {
   const mon = S.week; const lines = [];
@@ -4094,14 +4146,15 @@ function sessionBlock(a, l) {
   return [
     `Einheit ${WD[parseIso(a.date).getDay()]} ${a.date}, ${a.sportName} „${a.title || a.name}“: ${km1(a.dist)} km in ${fmtT(a.dur)}, Ø ${a.isRun ? fmtP(a.pace) + "/km" : nf(a.speed, 1) + " km/h"}, Ø Puls ${a.hr || "–"}${tot && tot.maxHr ? `, max ${tot.maxHr}` : ""}${tot ? `, +${nf(tot.up)}/−${nf(tot.down)} Hm` : ""}${tot && tot.cad ? `, Kadenz ${tot.cad} spm` : ""}${a.isRun && tot && tot.gap ? `, höhenbereinigt ${fmtP(tot.gap)}/km` : ""}.`,
     `Geplant war an dem Tag: ${p ? `${p.title} (${TYPE_LABEL[p.type]}, ${p.km || "?"} km${p.paceFrom ? `, Pace ${p.paceFrom}–${p.paceTo || ""}` : ""}${p.details ? `, ${p.details}` : ""})` : "nichts"}.`,
-    `HFmax ${hfMax()}${S.fitness && S.fitness.thr ? `, Schwellenpace laut Coros ${fmtP(S.fitness.thr)}/km` : ""}. Zeit in Pulszonen: ${tt ? ZONES.map((z, i) => `${z[0]} ${z[1]} ${nf(zt[i] / tt * 100)} %`).join(", ") : "keine Daten"}${drift != null ? `. Puls-Drift 2. gegenüber 1. Hälfte ${nf(drift, 1)} %` : ""}.`,
+    `HFmax ${hfMax()}${S.fitness && S.fitness.thr ? `, Schwellenpace laut Coros ${fmtP(S.fitness.thr)}/km` : ""}. Zeit in Pulszonen: ${tt ? ZONES.map((z, i) => `${z[0]} ${z[1]} ${nf(zt[i] / tt * 100)} %`).join(", ") : "keine Daten"}${drift != null ? `. Puls-Drift 2. gegenüber 1. Hälfte (höhenbereinigt, soweit verfügbar) ${nf(drift, 1)} %` : ""}.`,
     splits.length ? `Splits:\n${splits.map((s, i) => `km ${i + 1}${s.km < 0.99 ? ` (${nf(s.km * 1000)} m)` : ""}: ${a.isRun ? fmtP(s.pace) + "/km" : s.time ? nf(s.km / (s.time / 3600), 1) + " km/h" : "–"}${a.isRun && s.gap ? ` (bereinigt ${fmtP(s.gap)})` : ""}, Puls ${s.hr || "–"}${s.maxHr ? ` (max ${s.maxHr})` : ""}, +${nf(s.up)}/−${nf(s.down)} m${s.cad ? `, ${s.cad} spm` : ""}`).join("\n")}` : "Splits: nicht verfügbar.",
-    `Ähnliche Läufe (±8 s/km): ${sim.length ? sim.map(x => `${x.date} ${x.title}: ${km1(x.dist)} km ${fmtP(x.pace)}/km Puls ${x.hr}`).join("; ") : "keine"}.`
-  ].join("\n");
+    `Ähnliche Läufe (±8 s/km): ${sim.length ? sim.map(x => `${x.date} ${x.title}: ${km1(x.dist)} km ${fmtP(x.pace)}/km Puls ${x.hr}`).join("; ") : "keine"}.`,
+    actExtraTxt(a)
+  ].filter(Boolean).join("\n");
 }
 function statusBlock() {
   const r = readiness(); const f = S.fitness;
-  return `Heute ist ${TODAY}. Bereitschaft heute: ${r.state} (${r.items.map(i => i.txt).join("; ") || "keine Werte"}).${f ? ` Leistung laut Coros: VO2max ${f.vo2}, Schwelle ${fmtP(f.thr)}/km, Prognosen 10 km ${fmtT(f.p10)}, HM ${fmtT(f.phm, true)}, M ${fmtT(f.pm, true)}.` : ""}`;
+  return `Heute ist ${TODAY}. Bereitschaft heute: ${r.state} (${r.items.map(i => i.txt).join("; ") || "keine Werte"}).${f ? ` Leistung laut Coros: VO2max ${f.vo2}, Schwelle ${fmtP(f.thr)}/km, Prognosen 10 km ${fmtT(f.p10)}, HM ${fmtT(f.phm, true)}, M ${fmtT(f.pm, true)}.` : ""}${selfCtx()}`;
 }
 function rollWeekCtx(end) {
   const from = addDays(end, -6); const lines = []; let km = 0, sec = 0, n = 0;
@@ -4148,6 +4201,7 @@ async function runAna() {
   try {
     let l = S.laps[a.label];
     if (l === undefined) { try { l = S.laps[a.label] = parseLaps(await coros("queryActivityLapData", {labelId: a.label, sportType: a.sport})); } catch { l = null; } }
+    try { await ensureDetail(a); } catch {}
     const parts = [sessionBlock(a, l)];
     if (mode === "ctx") {
       parts.unshift(statusBlock());
@@ -4214,6 +4268,7 @@ async function runRaceAna(id) {
     const a = (S.records || []).find(x => x.label && x.label === r.resultLabel) || raceActivity({...r, declinedLabels: []});
     let l = a ? S.laps[a.label] : null;
     if (a && l === undefined) { try { l = S.laps[a.label] = parseLaps(await coros("queryActivityLapData", {labelId: a.label, sportType: a.sport})); } catch { l = null; } }
+    try { await ensureDetail(a); } catch {}
     const res = await S.sample([{role: "user", content: `${ANA_SYS}\n\n${RACE_TASK}\n\n${raceAnaCtx(r, a, l)}`}], {modelTier: "default", cache: false, onText: ({text}) => { S.raceAna.partial = text; const o = document.querySelector(`[data-raout="${CSS.escape(id)}"]`); if (o) o.textContent = text; }});
     const text = String(res.text || "").trim(); if (!text) throw {code: "empty"};
     const analysis = {text, at: new Date().toISOString()};
@@ -4414,6 +4469,7 @@ function suggestion() {
   if (r.lvl) why.push(`Bereitschaft: ${r.state}.`);
   r.items.filter(i => i.lvl === "bad" || i.lvl === "warn").slice(0, 2).forEach(i => why.push(i.txt + "."));
   if (q <= 1 && pick !== "recover") why.push(q === 0 ? "Heute war schon eine harte Einheit." : "Gestern war eine harte Einheit.");
+  const mo = monotony(); if (mo && mo.warn && pick !== "recover") why.push(`Monotonie ${nf(mo.cur.mono, 2)}: Die letzten 7 Tage waren sehr gleichförmig, plane einen echten Ruhetag ein.`);
   if (toRace <= 7 && nr) why.push(`${shortRace(nr)} in ${toRace} ${toRace === 1 ? "Tag" : "Tagen"}: Frische geht vor.`);
   if (pick === "build" && r.lvl === "good") why.push("Deine Werte erlauben einen Trainingsreiz.");
   if (pick !== "plan" && pick !== auto) why.push(`Empfehlung aus deinen Werten wäre „${SUG_INT[auto]}“.`);
@@ -4442,7 +4498,7 @@ function renderSuggestion() {
         <div class="actions"><button class="btn primary" type="button" data-sugyes>Jetzt eintragen</button><button class="btn" type="button" data-sugno>Abbrechen</button></div></div>` :
       st && st.phase === "busy" ? `<span class="small">Sende an Coros …</span>` :
       st && st.phase === "ok" ? `<div class="confirm" style="width:100%;background:var(--good-soft)">Auf der Uhr: In Coros eingetragen. Synchronisiere die Uhr über die Coros-App.</div>` :
-      `<button class="btn primary" type="button" data-sugsend${S.mcp ? "" : " disabled"}>${sent ? "Erneut auf die Uhr" : "Auf die Uhr"}</button>${sent ? `<span class="small muted">schon an Coros gesendet</span>` : ""}`}
+      `<button class="btn primary" type="button" data-sugsend${S.mcp ? "" : " disabled"}>${sent ? "Erneut auf die Uhr" : "Auf die Uhr"}</button>${sent ? `<span class="small muted">schon an Coros gesendet</span>` : ""}${sg.fromPlan && fuelable("d:" + sg.day) ? `<button class="btn" type="button" data-fuel="d:${sg.day}">Verpflegung</button>` : ""}`}
       ${st && st.phase === "err" ? `<div class="err" style="width:100%">${esc(st.msg)}</div>` : ""}</div>
     <p class="note">★ = Empfehlung aus HRV, Ruhepuls, Schlaf, Erholung und Belastung. Pace aus deiner Coros-Schwelle, Puls aus deinem Maximalpuls.</p>`);
 }
@@ -4578,8 +4634,8 @@ async function ensureYear() {
     S.yearRecs = out.sort((a, b) => b.start - a.start);
   } catch (e) { S.yearErr = e; }
   S.yearBusy = false;
-  renderBests(); if (!$("yrBg").hidden) renderYear();
-  scanEfforts();
+  renderBests(); renderMs(); if (!$("yrBg").hidden) renderYear();
+  scanEfforts(); ensureHistory();
 }
 
 /* ============ Rennbereitschaft in Prozent (wie Runalyze Marathon Shape, COROS Marathon Level) ============ */
@@ -4702,8 +4758,8 @@ ${contextBlock()}`;
 $("yrOpen").addEventListener("click", openYear);
 
 /* ============ Schuhe: Verwaltung, Zuordnung, Abnutzung, Empfehlungen ============ */
-// Coros gibt die Schuhe über den Konnektor nicht heraus. Schuhe liegen deshalb im Datenspeicher (Sammlung "shoes"),
-// manuelle Zuordnungen und Beschwerde-Notizen je Lauf in "shoeRuns" (Schlüssel = LabelId). Alle übrigen Läufe ordnet die App
+// Die Schuhliste liegt im Datenspeicher (Sammlung "shoes"); welcher Schuh getragen wurde, kommt aus den Coros-Details (Sammlung "details"),
+// manuelle Zuordnungen und Beschwerde-Notizen je Lauf in "shoeRuns" (Schlüssel = LabelId). Läufe ohne Eintrag ordnet die App
 // nach festen Regeln zu (Art der Einheit → Rolle des Schuhs, bei mehreren der am längsten nicht gelaufene = Rotation).
 const SHOE_ROLE = {daily: "Alltag", long: "Lange Läufe", tempo: "Tempo", race: "Rennen", trail: "Trail"};
 const SHOE_MAX = {daily: 700, long: 700, tempo: 600, race: 400, trail: 800};
@@ -4815,9 +4871,10 @@ function shoeCalc() {
   runs.forEach(a => {
     const kind = runKind(a); const o = S.shoeRuns[a.label];
     const dayPick = S.shoeDays[a.date] && S.shoes[S.shoeDays[a.date]] ? S.shoes[S.shoeDays[a.date]] : null;
-    let s = o && o.shoe && S.shoes[o.shoe] ? S.shoes[o.shoe] : o && o.shoe === "none" ? null : dayPick || pickShoe(kind, a.date, lastUse, Object.values(S.shoes), a.dist);
-    if (s && (s.since || "0000") > a.date && !(o && o.shoe) && !dayPick) s = null;
-    assign[a.label] = {shoe: s ? s.id : null, kind, manual: !!(o && o.shoe), day: !!dayPick && !(o && o.shoe)};
+    const gs = gearShoe(a.label);
+    let s = o && o.shoe && S.shoes[o.shoe] ? S.shoes[o.shoe] : o && o.shoe === "none" ? null : gs || dayPick || pickShoe(kind, a.date, lastUse, Object.values(S.shoes), a.dist);
+    if (s && (s.since || "0000") > a.date && !(o && o.shoe) && !gs && !dayPick) s = null;
+    assign[a.label] = {shoe: s ? s.id : null, kind, manual: !!(o && o.shoe), coros: !!gs && !(o && o.shoe), day: !!dayPick && !gs && !(o && o.shoe)};
     if (!s) return;
     const x = st[s.id]; const f = wearFactor(a, kind);
     x.runs.push(a); x.kmAll += a.dist; if (runSec(a) > x.from) { x.km += a.dist; x.wear += a.dist * f; } x.last = a.date; lastUse[s.id] = a.date;
@@ -4918,7 +4975,7 @@ function renderShoes() {
   if (!S.db) { setHTML(box, `<div class="panel"><div class="err">Der Datenspeicher ist in dieser Ansicht nicht verfügbar.</div></div>`); return; }
   if (!S.shoesReady) { setHTML(box, `<div class="panel"><div class="skeleton">Schuhe werden geladen …</div></div>`); return; }
   const all = Object.values(S.shoes);
-  if (!all.length) { setHTML(box, `<div class="panel sh-empty"><h3>Noch keine Schuhe angelegt</h3><p class="note">Coros gibt die Schuhe aus der Coros-App über den Konnektor nicht weiter. Lege sie hier einmal an: Modell, bisherige Kilometer, Rolle (Alltag, Tempo, Rennen …). Danach ordnet die Laufzentrale jeden Lauf automatisch zu, rechnet Abnutzung und Rest-km und schlägt dir für jede Einheit den passenden Schuh vor.</p><div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-shseed>${SHOE_SEED.length} Schuhe aus deiner Coros-Liste übernehmen</button><button class="btn" type="button" data-shnew>+ Einzeln anlegen</button></div><p class="note">Übernommen werden Name, gelaufene km und Limit vom 12.12.2026. Rolle (Alltag, Tempo, Rennen, Trail) und Marke habe ich aus dem Modell abgeleitet; du kannst alles unter „Bearbeiten“ ändern.</p></div>`); return; }
+  if (!all.length) { setHTML(box, `<div class="panel sh-empty"><h3>Noch keine Schuhe angelegt</h3><p class="note">Lege deine Schuhe hier einmal an: Modell, bisherige Kilometer, Rolle (Alltag, Tempo, Rennen …). Danach übernimmt die Laufzentrale den Schuh, den du in Coros beim Lauf eingetragen hast, rechnet Abnutzung und Rest-km und schlägt dir für jede Einheit den passenden Schuh vor.</p><div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-shseed>${SHOE_SEED.length} Schuhe aus deiner Coros-Liste übernehmen</button><button class="btn" type="button" data-shnew>+ Einzeln anlegen</button></div><p class="note">Übernommen werden Name, gelaufene km und Limit vom 12.12.2026. Rolle (Alltag, Tempo, Rennen, Trail) und Marke habe ich aus dem Modell abgeleitet; du kannst alles unter „Bearbeiten“ ändern.</p></div>`); return; }
   const calc = shoeCalc(); S._shoeCalc = calc;
   const act = activeShoes().sort((a, b) => Object.keys(SHOE_ROLE).indexOf(a.role) - Object.keys(SHOE_ROLE).indexOf(b.role));
   const hints = shoeHints(calc); const ahead = shoePlanAhead(calc, 10);
@@ -4949,8 +5006,8 @@ function renderShoes() {
 function shoeRunRow(a, calc) {
   const as = calc.assign[a.label] || {}; const o = S.shoeRuns[a.label] || {};
   const opts = Object.values(S.shoes).filter(s => s.status !== "retired" || s.id === as.shoe);
-  return `<div class="sh-run" data-shrun="${esc(a.label)}"><div class="sh-run-a"><b>${WD[parseIso(a.date).getDay()]} ${dShort(a.date)}</b> ${esc(a.title || a.name)}<div class="small muted">${km1(a.dist)} km${a.pace ? ` · ${fmtP(a.pace)}/km` : ""} · ${KIND_LABEL[as.kind] || ""}${as.manual ? "" : as.day ? " · vor dem Lauf gewählt" : " · automatisch"}</div></div>
-    <label class="sr-only" for="shs-${esc(a.label)}">Schuh</label><select id="shs-${esc(a.label)}" data-shsel="${esc(a.label)}"><option value="">${as.shoe && !as.manual ? "Automatisch: " + esc(shoeName(S.shoes[as.shoe])) : "Automatisch"}</option>${opts.map(s => `<option value="${esc(s.id)}"${o.shoe === s.id ? " selected" : ""}>${esc(shoeName(s))}</option>`).join("")}<option value="none"${o.shoe === "none" ? " selected" : ""}>ohne Schuh-Zählung</option></select>
+  return `<div class="sh-run" data-shrun="${esc(a.label)}"><div class="sh-run-a"><b>${WD[parseIso(a.date).getDay()]} ${dShort(a.date)}</b> ${esc(a.title || a.name)}<div class="small muted">${km1(a.dist)} km${a.pace ? ` · ${fmtP(a.pace)}/km` : ""} · ${KIND_LABEL[as.kind] || ""}${as.manual ? "" : as.coros ? " · aus Coros" : as.day ? " · vor dem Lauf gewählt" : " · automatisch"}</div></div>
+    <label class="sr-only" for="shs-${esc(a.label)}">Schuh</label><select id="shs-${esc(a.label)}" data-shsel="${esc(a.label)}"><option value="">${as.shoe && !as.manual ? (as.coros ? "Aus Coros: " : "Automatisch: ") + esc(shoeName(S.shoes[as.shoe])) : "Automatisch"}</option>${opts.map(s => `<option value="${esc(s.id)}"${o.shoe === s.id ? " selected" : ""}>${esc(shoeName(s))}</option>`).join("")}<option value="none"${o.shoe === "none" ? " selected" : ""}>ohne Schuh-Zählung</option></select>
     <label class="sr-only" for="shp-${esc(a.label)}">Beschwerden</label><select id="shp-${esc(a.label)}" data-shpain="${esc(a.label)}">${PAIN.map((p, i) => `<option value="${i}"${(+o.pain || 0) === i ? " selected" : ""}>${i ? "Beschwerden: " + p : "Beschwerden: keine"}</option>`).join("")}</select>
     ${o.pain ? `<input class="sh-note" data-shnote="${esc(a.label)}" value="${esc(o.note || "")}" placeholder="Wo? z. B. Blase links, Achillessehne" maxlength="140" aria-label="Notiz zu den Beschwerden">` : ""}</div>`;
 }
@@ -5066,26 +5123,36 @@ function unconfirmedRuns() {
   const first = act.map(s => s.since || TODAY).sort()[0];
   const from = first > SHOE_ASK_FROM ? first : SHOE_ASK_FROM;
   const calc = S._shoeCalc || shoeCalc();
-  return calc.runs.filter(a => a.date >= from && !(S.shoeRuns[a.label] && S.shoeRuns[a.label].shoe) && !(S.shoeDays[a.date] && S.shoes[S.shoeDays[a.date]])).reverse();
+  return calc.runs.filter(a => a.date >= from && !(S.shoeRuns[a.label] && S.shoeRuns[a.label].shoe) && !(S.shoeDays[a.date] && S.shoes[S.shoeDays[a.date]]) && !gearShoe(a.label)).reverse();
 }
 function maybeAskShoes() {
-  if (S.askDone || !S.shoesReady || !S.records || !Object.keys(S.shoes).length || !$("askBg").hidden || ovStack.length) return;
-  const list = unconfirmedRuns(); if (!list.length) return;
-  S.askDone = true; S._shoeCalc = shoeCalc(); const calc = S._shoeCalc;
+  if (S.askDone || !S.detReady || !S.shoesReady || !S.records || !$("askBg").hidden || ovStack.length) return;
+  S._shoeCalc = shoeCalc(); const calc = S._shoeCalc; const noShoe = new Set(unconfirmedRuns().map(a => a.label)), noFb = new Set(fbMissing().map(a => a.label));
+  const list = calc.runs.filter(a => noShoe.has(a.label) || noFb.has(a.label)).reverse().slice(0, 30); if (!list.length) return;
+  S.askDone = true; S.askFb = {}; const fb = list.some(a => noFb.has(a.label)), sh = list.some(a => noShoe.has(a.label));
   const opts = id => Object.values(S.shoes).filter(s => s.status !== "retired" || s.id === id).map(s => `<option value="${esc(s.id)}"${s.id === id ? " selected" : ""}>${esc(shoeName(s))}</option>`).join("");
-  $("askSheet").innerHTML = `<div class="sh-bar"><h2 id="askTitle">Welche Schuhe hattest du an?</h2><div class="sh-bar-b"><button class="btn primary" type="button" data-askok>Bestätigen</button><button class="iconbtn" type="button" data-askx aria-label="Später fragen" title="Später fragen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
-    <p class="note">${list.length === 1 ? "Für diesen Lauf" : `Für diese ${list.length} Läufe`} hast du noch keinen Schuh gewählt. Vorausgewählt ist der Vorschlag der App; ändere, was nicht stimmt, und bestätige.</p>
-    <div class="ask-list">${list.slice(0, 30).map(a => { const sid = calc.assign[a.label] && calc.assign[a.label].shoe; return `<div class="ask-row"><div><b>${WD[parseIso(a.date).getDay()]} ${dShort(a.date)}</b> ${esc(a.title || a.name)}<div class="small muted">${km1(a.dist)} km${a.pace ? ` · ${fmtP(a.pace)}/km` : ""} · ${KIND_LABEL[calc.assign[a.label].kind] || ""}</div></div>
-      <label class="sr-only" for="ask-${esc(a.label)}">Schuh</label><select id="ask-${esc(a.label)}" data-ask="${esc(a.label)}">${opts(sid)}<option value="none"${sid ? "" : " selected"}>ohne Schuh-Zählung</option></select></div>`; }).join("")}</div>
-    <div class="actions"><button class="btn primary" type="button" data-askok>Alle bestätigen</button><button class="btn" type="button" data-askx>Später</button><span class="small" id="askMsg" role="status"></span></div>`;
+  $("askSheet").innerHTML = `<div class="sh-bar"><h2 id="askTitle">${fb ? list.length === 1 ? "Wie war dein Lauf?" : "Wie lief es?" : "Welche Schuhe hattest du an?"}</h2><div class="sh-bar-b"><button class="btn primary" type="button" data-askok>${fb ? "Speichern" : "Bestätigen"}</button><button class="iconbtn" type="button" data-askx aria-label="Später fragen" title="Später fragen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+    <p class="note">${fb ? "Kurz antippen, was passt. Die Antworten fließen in die KI-Analysen ein; du kannst Zeilen auch leer lassen." : ""}${sh ? `${fb ? " " : ""}Wo Coros keinen Schuh kennt, ist der Vorschlag der App vorausgewählt.` : ""}</p>
+    <div class="ask-list">${list.map(a => { const as = calc.assign[a.label] || {}, sid = as.shoe; return `<div class="ask-row${noShoe.has(a.label) ? "" : " one"}" data-askrow="${esc(a.label)}"${noFb.has(a.label) ? " data-askfb" : ""}><div><b>${WD[parseIso(a.date).getDay()]} ${dShort(a.date)}</b> ${esc(a.title || a.name)}<div class="small muted">${km1(a.dist)} km${a.pace ? ` · ${fmtP(a.pace)}/km` : ""} · ${KIND_LABEL[as.kind] || ""}${!noShoe.has(a.label) && sid ? ` · ${esc(shoeName(S.shoes[sid]))}` : ""}</div></div>
+      ${noShoe.has(a.label) ? `<label class="sr-only" for="ask-${esc(a.label)}">Schuh</label><select id="ask-${esc(a.label)}" data-ask="${esc(a.label)}">${opts(sid)}<option value="none"${sid ? "" : " selected"}>ohne Schuh-Zählung</option></select>` : ""}${noFb.has(a.label) ? fbHtml(a.label, {}) : ""}</div>`; }).join("")}</div>
+    <div class="actions"><button class="btn primary" type="button" data-askok>${fb ? "Speichern" : "Alle bestätigen"}</button><button class="btn" type="button" data-askx>Später</button><span class="small" id="askMsg" role="status"></span></div>`;
   $("askBg").hidden = false;
 }
 function closeAsk() { $("askBg").hidden = true; }
 $("askBg").addEventListener("click", async ev => {
   if (ev.target === $("askBg") || ev.target.closest("[data-askx]")) { closeAsk(); return; }
   const b = ev.target.closest("[data-askok]"); if (!b) return;
-  const sels = [...$("askSheet").querySelectorAll("[data-ask]")]; $("askSheet").querySelectorAll("[data-askok]").forEach(x => x.disabled = true); $("askMsg").textContent = "Speichere …";
-  try { for (const s of sels) { const cur = {...(S.shoeRuns[s.dataset.ask] || {}), shoe: s.value}; await S.db.collection("shoeRuns").doc(s.dataset.ask).set(cur); S.shoeRuns[s.dataset.ask] = cur; } closeAsk(); }
+  const rows = [...$("askSheet").querySelectorAll("[data-askrow]")]; $("askSheet").querySelectorAll("[data-askok]").forEach(x => x.disabled = true); $("askMsg").textContent = "Speichere …";
+  try {
+    for (const row of rows) {
+      const id = row.dataset.askrow, sel = row.querySelector("[data-ask]"), {painSet, ...f} = S.askFb[id] || {}; const cur = {...(S.shoeRuns[id] || {})};
+      if (sel) cur.shoe = sel.value;
+      /* leer gelassen oder nur „keine Schmerzen“: nicht noch einmal fragen */
+      if ("askfb" in row.dataset) { Object.assign(cur, f); if (!hasFb(cur)) cur.fbSkip = true; }
+      Object.keys(cur).forEach(k => { if (cur[k] === "" || cur[k] === 0 || cur[k] == null) delete cur[k]; });
+      await S.db.collection("shoeRuns").doc(id).set(cur); S.shoeRuns[id] = cur;
+    }
+    closeAsk(); }
   catch { $("askMsg").textContent = "Speichern fehlgeschlagen. Bitte erneut versuchen."; $("askSheet").querySelectorAll("[data-askok]").forEach(x => x.disabled = false); }
   renderShoes(); renderSuggestion();
 });
@@ -5104,6 +5171,354 @@ function shoeHintFor(day, w) {
   const x = calc.st[s.id];
   return `${shoeName(s)}${x && x.rest < (w.km || 0) + (kind === "race" ? 30 : 0) ? ` (nur noch ${nf(Math.max(0, x.rest))} km)` : ""}`;
 }
+
+/* ============ Einheiten-Details aus Coros: Schuh, Wetter, Pulserholung ============
+   queryActivityDetail liefert je Lauf das eingetragene Paar Schuhe, das Wetter und den Puls in den 2 Minuten nach dem Stopp.
+   Gespeichert in der Sammlung "details" (Schlüssel LabelId), damit jeder Lauf nur einmal abgefragt wird. */
+S.details = {}; S.detTried = new Set(); S.detReady = false; S.detBusy = false;
+function parseDetail(text, a) {
+  const t = String(text || ""); if (!/^Activity detail/m.test(t)) return null;
+  const line = k => { const m = t.match(new RegExp("^" + k + ":[ \\t]*(.+)$", "m")); return m && !/not recorded/i.test(m[1]) ? m[1].trim() : ""; };
+  const n = (s, re) => { const m = s.match(re); return m ? +m[1] : null; };
+  const d = {date: a.date};
+  const g = line("Gear").match(/^(.*?),\s*shoes\s*(?:,\s*(.*))?$/i);
+  if (g) { d.gear = g[1].split(";").pop().trim(); d.gearModel = (g[2] || "").split(";")[0].trim(); }
+  const w = line("Weather");
+  if (w) { const x = {t: n(w, /^(-?[\d.]+)\s*°C/), feels: n(w, /feels\s+(-?[\d.]+)/), hum: n(w, /humidity\s+([\d.]+)/), wind: n(w, /wind\s+([\d.]+)/)}; const dir = w.match(/from\s+([NESW]{1,3})\b/); if (dir) x.dir = dir[1]; if (x.t != null) d.wx = x; }
+  const r = line("Recovery heart rate"); const h = r.match(/(\d+)\s*→\s*(\d+)\s*bpm/);
+  if (h) { const h0 = +h[1], h1 = n(r, /1 min\s+(\d+)/), h2 = n(r, /2 min\s+(\d+)/); if (h0 && (h1 || h2)) d.rec = {h0, h1: h1 || null, h2: h2 || null}; }
+  return d;
+}
+async function loadDetails() {
+  if (!S.db) return;
+  try { const s = await S.db.collection("details").get(); s.docs.forEach(d => { S.details[d.id] = d.data(); }); } catch {}
+}
+/* Schuh wird oft erst später in Coros eingetragen: Läufe der letzten 7 Tage ohne Schuh je Sitzung einmal neu abfragen */
+const detFresh = a => { const d = S.details[a.label]; return d && (d.gear || a.date < addDays(TODAY, -7) || S.detTried.has(a.label)); };
+async function ensureDetail(a) {
+  if (!a || !a.label || !a.isRun || !S.mcp) return null;
+  if (detFresh(a) || S.detTried.has(a.label)) return S.details[a.label] || null;
+  const d = parseDetail(asText(await coros("queryActivityDetail", {labelId: a.label, sportType: a.sport})), a);
+  S.detTried.add(a.label);
+  if (d && JSON.stringify(d) !== JSON.stringify(S.details[a.label])) {
+    S.details[a.label] = d; S._shoeCalc = null;
+    if (S.db) { try { await S.db.collection("details").doc(a.label).set(d); } catch {} }
+  }
+  return S.details[a.label] || null;
+}
+async function scanDetails() {
+  if (S.detBusy || !S.records || !S.detLoaded) return;
+  S.detBusy = true; let fails = 0, n = 0;
+  const runs = S.records.filter(a => isShoeRun(a) && a.label);
+  const step = async list => {
+    for (const a of list) {
+      if (fails >= 3) return; if (detFresh(a) || S.detTried.has(a.label)) continue;
+      try { await ensureDetail(a); fails = 0; n++; } catch (e) { fails = e && AUTH_CODES.includes(e.code) ? 3 : fails + 1; }
+    }
+  };
+  /* zuerst die Läufe, für die sonst nach dem Schuh gefragt würde */
+  await step(runs.filter(a => a.date >= SHOE_ASK_FROM));
+  S.detReady = true; if (n) renderAll(); maybeAskShoes();
+  const m = n; await step(runs.filter(a => a.date < SHOE_ASK_FROM));
+  S.detBusy = false; if (n > m) renderAll();
+}
+const gearTok = s => String(s || "").toLowerCase().replace(/[^a-z0-9äöüß]+/g, " ").trim().split(" ").filter(Boolean).map(x => x.replace(/^v(\d+)$/, "$1"));
+/* Coros-Schuh dem eigenen Bestand zuordnen: Modellnummern müssen gleich sein, sonst entscheidet die Übereinstimmung der Wörter ohne Marke */
+function matchGear(gear, model) {
+  if (!gear && !model) return null;
+  const nums = l => [...new Set(l.filter(x => /^\d+$/.test(x)))].sort().join();
+  const best = Object.values(S.shoes).map(s => {
+    const brand = gearTok(s.brand), own = new Set(gearTok([s.brand, s.model, s.name].join(" ")));
+    const score = l => { const w = l.filter(x => !brand.includes(x)); return w.length && nums(l) === nums([...own]) ? w.filter(x => own.has(x)).length / w.length : 0; };
+    return {s, v: Math.max(score(gearTok(gear)), score(gearTok(model))) + (s.status === "retired" ? 0 : .01)};
+  }).filter(x => x.v >= .75).sort((a, b) => b.v - a.v);
+  return best.length && !(best[1] && best[1].v === best[0].v) ? best[0].s : null;
+}
+const gearShoe = label => { const d = S.details[label]; return d ? matchGear(d.gear, d.gearModel) : null; };
+const WIND_DE = {N: "N", E: "O", S: "S", W: "W"};
+const windDir = d => String(d || "").replace(/[NESW]/g, c => WIND_DE[c]);
+const wxTxt = x => [`${nf(x.t, 1)} °C`, x.feels != null ? `gefühlt ${nf(x.feels, 1)} °C` : "", x.hum != null ? `${nf(x.hum)} % Luftfeuchte` : "", x.wind != null ? `Wind ${nf(x.wind)} km/h${x.dir ? " aus " + windDir(x.dir) : ""}` : ""].filter(Boolean).join(", ");
+/* Kacheln „Wetter“ und „Pulserholung“ in den Lauf-Details */
+function actExtraCells(a) {
+  const d = S.details[a.label]; if (!d) return ""; let h = "";
+  if (d.wx) h += dm("Wetter", nf(d.wx.t), "°C", [d.wx.feels != null ? `gefühlt ${nf(d.wx.feels)}°` : "", d.wx.wind != null ? `Wind ${nf(d.wx.wind)}${d.wx.dir ? " " + windDir(d.wx.dir) : ""}` : "", d.wx.hum != null ? `${nf(d.wx.hum)} %` : ""].filter(Boolean).join(" · "));
+  if (d.rec) { const r = d.rec; const v = r.h1 || r.h2; h += dm(`Pulserholung ${r.h1 ? "1" : "2"} min`, `−${nf(r.h0 - v)}`, "bpm", r.h1 && r.h2 ? `2 min −${nf(r.h0 - r.h2)} · ab ${r.h0}` : `ab ${r.h0}`); }
+  return h;
+}
+/* Zusatzzeilen für die KI */
+function actExtraTxt(a) {
+  const d = S.details[a.label], out = [];
+  if (d && d.wx) out.push(`Wetter: ${wxTxt(d.wx)}.`);
+  if (d && d.rec) out.push(`Pulserholung nach dem Stopp: von ${d.rec.h0}${d.rec.h1 ? ` nach 1 min auf ${d.rec.h1}` : ""}${d.rec.h2 ? `, nach 2 min auf ${d.rec.h2}` : ""} bpm.`);
+  if (isShoeRun(a) && Object.keys(S.shoes).length) { const c = S._shoeCalc || (S._shoeCalc = shoeCalc()); const s = c.assign[a.label] && S.shoes[c.assign[a.label].shoe]; if (s) out.push(`Schuh: ${shoeName(s)}.`); }
+  const f = fbTxt(a.label); if (f) out.push(`Mein Empfinden: ${f}.`);
+  return out.join("\n");
+}
+
+/* ============ Pulserholung im Verlauf ============ */
+function hrrRuns() { return (S.records || []).filter(a => a.isRun && S.details[a.label] && S.details[a.label].rec).map(a => ({date: a.date, a, ...S.details[a.label].rec})).sort((x, y) => x.a.start - y.a.start); }
+function hrrStats() {
+  const l = hrrRuns(); const d1 = l.filter(x => x.h1).map(x => x.h0 - x.h1), d2 = l.filter(x => x.h2).map(x => x.h0 - x.h2);
+  const part = d => ({now: d.length ? median(d.slice(-5)) : NaN, old: d.length >= 10 ? median(d.slice(0, -5)) : NaN});
+  return {l, m1: part(d1), m2: part(d2)};
+}
+function renderHrr() {
+  const box = $("hrrBox"); if (!box) return; const {l, m1, m2} = hrrStats();
+  $("hrrNote").textContent = l.length ? `${l.length} Läufe` : "";
+  if (l.length < 2) { setHTML(box, `<div class="skeleton">${S.detBusy ? "Lade Pulserholung aus Coros …" : "Noch zu wenige Läufe mit Pulserholung."}</div>`); return; }
+  const cmp = m => Number.isFinite(m.old) ? `davor −${nf(m.old)}` : "letzte 5 Läufe";
+  const diff = m1.now - m1.old;
+  setHTML(box, `<div class="detail-metrics x-tiles">${dm("Nach 1 min", `−${nf(m1.now)}`, "bpm", cmp(m1))}${dm("Nach 2 min", `−${nf(m2.now)}`, "bpm", cmp(m2))}${dm("Trend", !Number.isFinite(diff) ? "–" : diff >= 3 ? "besser" : diff <= -3 ? "schwächer" : "stabil", "", "letzte 5 gegen davor")}</div><div id="hrrChart"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Abfall nach 1 min</span><span><i style="background:var(--c3)"></i>nach 2 min</span></div>
+    <p class="note">Schneller fallender Puls spricht für gute Erholung und Grundlagenform. Vergleichbar sind Läufe nur, wenn du nach dem Stopp ähnlich stehst oder gehst; Auslaufen vor dem Stopp macht den Abfall kleiner.</p>`);
+  chartInto($("hrrChart"), W => tsChart(W, {id: "hrr", from: l[0].date, to: TODAY, label: "Pulserholung im Verlauf", series: [
+    {pts: l.filter(x => x.h1).map(x => ({x: x.date, y: x.h0 - x.h1})), color: "var(--accent)", area: true, label: "1 min", fmt: v => `−${v} bpm`},
+    {pts: l.filter(x => x.h2).map(x => ({x: x.date, y: x.h0 - x.h2})), color: "var(--c3)", label: "2 min", fmt: v => `−${v} bpm`}]}));
+}
+
+/* ============ Monotonie (nach Foster) ============
+   Tageslast = Dauer × Pulsintensität (TRIMP nach Banister) über alle Sportarten; Monotonie = Mittelwert ÷ Streuung der 7 Tageslasten.
+   Verglichen wird die laufende 7-Tage-Spanne mit den 12 davor. */
+function dayTrimp() {
+  const rest = S.rhr && Number.isFinite(rhrMedian()) ? rhrMedian() : 50, mx = hfMax(), out = {};
+  (S.records || []).forEach(a => { const x = a.hr ? Math.max(0, Math.min(1, (a.hr - rest) / (mx - rest))) : .5; out[a.date] = (out[a.date] || 0) + a.dur / 60 * x * .64 * Math.exp(1.92 * x); });
+  return out;
+}
+function monotony() {
+  if (!S.records || !S.records.length) return null;
+  const T = dayTrimp(), end = T[TODAY] ? TODAY : addDays(TODAY, -1), first = addDays(TODAY, -90), weeks = [];
+  for (let i = 0; i <= 12; i++) {
+    const e = addDays(end, -7 * i); if (addDays(e, -6) < first) break;
+    const v = Array.from({length: 7}, (_, k) => T[addDays(e, -k)] || 0); const mean = avgOf(v), sd = Math.sqrt(avgOf(v.map(x => (x - mean) ** 2)));
+    weeks.push({end: e, load: mean * 7, mono: sd > 0 ? mean / sd : null});
+  }
+  const cur = weeks[0], prev = weeks.slice(1).filter(w => w.mono != null); if (!cur || cur.mono == null) return null;
+  const max = prev.length ? Math.max(...prev.map(w => w.mono)) : NaN, loadMed = median(prev.map(w => w.load));
+  /* gleichförmig ist nur mit nennenswerter Last ein Problem, eine ruhige Woche löst keine Warnung aus */
+  const warn = cur.mono >= 1.2 && prev.length >= 4 && cur.mono > max && cur.load >= loadMed * .9 || cur.mono >= 2 && cur.load >= loadMed * .9;
+  return {cur, weeks, max, loadMed, warn};
+}
+function renderMono() {
+  const box = $("monoBox"); if (!box) return; const m = monotony();
+  if (!m) { setHTML(box, S.records ? `<p class="note">Für die Monotonie fehlen Trainingstage in den letzten 7 Tagen.</p>` : ""); return; }
+  setHTML(box, `<div class="eyebrow">Monotonie · 7 Tage</div><div class="detail-metrics x-tiles">${dm("Diese Woche", nf(m.cur.mono, 2), "", m.warn ? `<b style="color:var(--warn)">sehr gleichförmig</b>` : `<span style="color:var(--good)">unauffällig</span>`)}${dm("Höchster Wert", Number.isFinite(m.max) ? nf(m.max, 2) : "–", "", "12 Wochen davor")}${dm("Wochenlast", nf(m.cur.load), "", `üblich ${Number.isFinite(m.loadMed) ? nf(m.loadMed) : "–"}`)}</div><div id="monoChart"></div>
+    <p class="note">${m.warn ? "Deine Tage waren zuletzt fast gleich anstrengend. Ein echter Ruhetag oder ein sehr lockerer Tag zwischen den Belastungen senkt das Risiko für Überlastung." : "Je ähnlicher sich die Trainingstage sind, desto höher der Wert. Gewarnt wird, wenn er über allen 12 Wochen davor liegt oder 2 erreicht und die Wochenlast nicht niedrig ist."}</p>`);
+  chartInto($("monoChart"), W => tsChart(W, {id: "mono", h: 130, from: m.weeks[m.weeks.length - 1].end, to: m.cur.end, label: "Monotonie der letzten 13 Wochen", series: [{pts: m.weeks.slice().reverse().map(w => ({x: w.end, y: w.mono})), color: m.warn ? "var(--warn)" : "var(--accent)", label: "Monotonie, 7 Tage bis hier", fmt: v => nf(v, 2)}]}));
+}
+
+/* ============ Kurze Fragen nach dem Lauf ============
+   Antworten liegen in "shoeRuns" je Lauf (feel, tired 1–5; pain 0–3 und note wie bisher bei den Schuhen). */
+const FB = {
+  feel: {t: "Gefühl", o: ["mies", "zäh", "okay", "gut", "super"]},
+  tired: {t: "Müdigkeit", o: ["frisch", "wenig", "mittel", "müde", "platt"]},
+  pain: {t: "Schmerzen", o: PAIN}
+};
+const FB_DAYS = 3;
+const hasFb = o => !!(o && (o.feel || o.tired || o.pain));
+function fbTxt(label) {
+  const o = S.shoeRuns[label]; if (!hasFb(o)) return "";
+  return [o.feel ? `Gefühl ${o.feel}/5 (${FB.feel.o[o.feel - 1]})` : "", o.tired ? `Müdigkeit ${o.tired}/5 (${FB.tired.o[o.tired - 1]})` : "", `Schmerzen: ${PAIN[+o.pain || 0]}${o.note ? ` (${o.note})` : ""}`].filter(Boolean).join(", ");
+}
+function fbHtml(label, o) {
+  return `<div class="fb" data-fb="${esc(label)}">${Object.entries(FB).map(([k, f]) => `<div class="fb-r"><span class="fb-l">${f.t}</span><div class="seg fb-s" role="group" aria-label="${f.t}">${f.o.map((t, i) => { const v = k === "pain" ? i : i + 1; const on = k === "pain" ? (o.painSet || hasFb(o)) && (+o.pain || 0) === v : o[k] === v; return `<button type="button" data-fbk="${k}" data-fbv="${v}" aria-pressed="${on}">${t}</button>`; }).join("")}</div></div>`).join("")}
+    ${o.pain ? `<input class="sh-note" data-fbnote value="${esc(o.note || "")}" placeholder="Wo? z. B. Achillessehne links" maxlength="140" aria-label="Wo tut es weh?">` : ""}</div>`;
+}
+const actFbHtml = a => isShoeRun(a) && S.db ? `<div class="fb-box" id="actFb"><div class="eyebrow">Wie war der Lauf?</div>${fbHtml(a.label, S.shoeRuns[a.label] || {})}</div>` : "";
+async function fbSet(box, patch) {
+  const label = box.dataset.fb;
+  if (box.closest("#askSheet")) { S.askFb[label] = {...(S.askFb[label] || {}), ...patch, ...("pain" in patch ? {painSet: true} : {})}; if (!("note" in patch)) redrawFb(box, S.askFb[label]); return; }
+  await saveShoeRun(label, patch); if (!("note" in patch) && box.isConnected) redrawFb(box, S.shoeRuns[label] || {});
+}
+function redrawFb(box, o) {
+  const f = document.activeElement, k = f && box.contains(f) && f.dataset.fbk, v = f && f.dataset.fbv;
+  const t = document.createElement("div"); t.innerHTML = fbHtml(box.dataset.fb, o); const n = t.firstElementChild; box.replaceWith(n);
+  if (k) { const b = n.querySelector(`[data-fbk="${k}"][data-fbv="${v}"]`); if (b) b.focus({preventScroll: true}); }
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-fbk]"); if (!b) return; const k = b.dataset.fbk, v = +b.dataset.fbv;
+  fbSet(b.closest("[data-fb]"), {[k]: k !== "pain" && b.getAttribute("aria-pressed") === "true" ? 0 : v, ...(k === "pain" && !v ? {note: ""} : {})});
+});
+document.addEventListener("change", ev => { const n = ev.target.closest("[data-fbnote]"); if (n) fbSet(n.closest("[data-fb]"), {note: n.value.trim()}); });
+function fbMissing() {
+  if (S.settings.askFb === false) return [];
+  return (S.records || []).filter(a => isShoeRun(a) && a.date > addDays(TODAY, -FB_DAYS) && !hasFb(S.shoeRuns[a.label]) && !(S.shoeRuns[a.label] || {}).fbSkip);
+}
+/* Empfinden, Monotonie und Pulserholung für alle KI-Texte */
+function selfCtx() {
+  const out = [];
+  const fb = (S.records || []).filter(a => a.isRun && a.date >= addDays(TODAY, -14) && fbTxt(a.label)).slice(0, 8).map(a => `${a.date} ${km1(a.dist)} km: ${fbTxt(a.label)}`);
+  if (fb.length) out.push(`Mein Empfinden nach den letzten Läufen: ${fb.join("; ")}.`);
+  const m = monotony(); if (m) out.push(`Trainingsmonotonie der letzten 7 Tage ${nf(m.cur.mono, 2)}${Number.isFinite(m.max) ? ` (höchster Wert der 12 Wochen davor ${nf(m.max, 2)})` : ""}${m.warn ? ", WARNUNG: sehr gleichförmige Belastung" : ""}.`);
+  const h = hrrStats(); if (h.l.length >= 5) out.push(`Pulserholung nach 1 min, Median der letzten 5 Läufe: −${nf(h.m1.now)} bpm${Number.isFinite(h.m1.old) ? ` (davor −${nf(h.m1.old)})` : ""}.`);
+  return out.length ? "\n" + out.join("\n") : "";
+}
+
+/* ============ Verpflegungsplan für lange Läufe und Rennen ============
+   Richtwerte der Sporternährung: ab etwa 75–90 min 30–60 g Kohlenhydrate je Stunde, über 2,5 h bis 90 g/h (nur geübt, Glukose-Fruktose-Mischung). */
+const FUEL_MIN = 75 * 60;
+function fuelTarget(key) {
+  const id = key.slice(2);
+  if (key[0] === "r") { const r = S.races[id]; if (!r || !r.dist) return null; const p = paceTarget(r, forecast(r)); const pace = p ? p.t / r.dist : easyPace(); return pace ? {key, race: true, title: r.name, date: r.date, dist: r.dist, dur: pace * r.dist, src: p ? p.src : "lockeres Tempo"} : null; }
+  const w = S.plan[id]; if (!w || !w.km || w.type === "rest" || w.type === "cross") return null;
+  const pr = paceRange(w), pace = pr ? (pr[0] + pr[1]) / 2 : easyPace(); return pace ? {key, race: w.type === "race", title: w.title, date: id, dist: w.km, dur: pace * w.km, src: pr ? "Plan-Pace" : "dein lockeres Tempo"} : null;
+}
+function easyPace() {
+  const m = median((S.records || []).filter(a => a.isRun && a.pace && a.dist >= 5 && a.sport !== 101).map(a => a.pace));
+  return Number.isFinite(m) ? m : S.fitness && S.fitness.thr ? S.fitness.thr * 1.22 : 0;
+}
+const fuelable = key => { const t = fuelTarget(key); return !!t && t.dur >= FUEL_MIN; };
+const fuelTemp = d => { const m = +d.slice(5, 7); return m >= 6 && m <= 8 ? "warm" : m <= 3 || m >= 11 ? "cool" : "mild"; };
+function fuelCalc(t, o) {
+  const h = t.dur / 3600, kg = S.user && S.user.weight ? S.user.weight : 70;
+  const want = h < 1.5 ? 30 : h < 2.5 ? (t.race ? 60 : 45) : t.race ? 80 : 60;
+  const rate = Math.min(want, o.max), gap = Math.max(15, Math.round(o.gel / rate * 60 / 5) * 5), stops = [];
+  for (let m = Math.min(30, gap); m <= t.dur / 60 - 15; m += gap) stops.push({m, km: m * 60 / (t.dur / t.dist)});
+  const f = Math.max(.8, Math.min(1.25, kg / 70)), r50 = v => Math.round(v * f / 50) * 50;
+  const [lo, hi, na] = {cool: [300, 500, 300], mild: [400, 700, 400], warm: [600, 900, 600]}[o.temp];
+  return {h, kg, want, rate, gap, stops, carbs: stops.length * o.gel, real: stops.length * o.gel / h, drink: [r50(lo), r50(hi)], na};
+}
+const fuelOpts = date => ({gel: +S.settings.fuelGel || 25, max: +S.settings.fuelMax || 60, temp: S.fuelTemp || fuelTemp(date)});
+S.fuelKey = null; S.fuelTemp = null;
+function renderFuel() {
+  const box = $("fuelList"); if (!box) return; const end = addDays(TODAY, 28), keys = [];
+  Object.values(S.races).filter(isUpcoming).forEach(r => keys.push("r:" + r.id));
+  const raceDays = new Set(Object.values(S.races).filter(isUpcoming).map(r => r.date));
+  Object.keys(S.plan).filter(d => d >= TODAY && d <= end && !raceDays.has(d) && !(d === TODAY && runsOn(d).length)).forEach(d => keys.push("d:" + d));
+  const l = keys.map(fuelTarget).filter(t => t && t.dur >= FUEL_MIN).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
+  $("fuelNote").textContent = l.length ? `nächster: ${dShort(l[0].date)} ${km1(l[0].dist)} km` : "";
+  setHTML(box, l.length ? `<div class="fuel-l">${l.map(t => { const c = fuelCalc(t, {...fuelOpts(t.date), temp: fuelTemp(t.date)}); return `<button type="button" class="fuel-i" data-fuel="${esc(t.key)}"><span><b>${esc(t.title)}</b><small>${WD[parseIso(t.date).getDay()]} ${dShort(t.date)} · ${km1(t.dist)} km · ca. ${fmtT(t.dur, true).slice(0, -3)} h</small></span><span class="num">${c.stops.length}<small> Gels</small></span></button>`; }).join("")}</div>` : `<p class="note">In den nächsten 4 Wochen steht kein Lauf über 75 Minuten im Plan.</p>`);
+}
+function openFuel(key) { if (!fuelTarget(key)) return; S.fuelKey = key; S.fuelTemp = null; drawFuel(); $("fuelBg").hidden = false; $("fuelSheet").scrollTop = 0; }
+function closeFuel() { $("fuelBg").hidden = true; $("fuelSheet").classList.remove("full"); if (document.fullscreenElement === $("fuelSheet")) document.exitFullscreen().catch(() => {}); }
+function drawFuel() {
+  const t = fuelTarget(S.fuelKey); if (!t) return; const o = fuelOpts(t.date), c = fuelCalc(t, o), long = c.h >= 1.5; const g = (a, b) => `${nf(a * c.kg)}–${nf(b * c.kg)} g`;
+  $("fuelTitle").textContent = `Verpflegung: ${t.title}`;
+  $("fuelBody").innerHTML = `<p class="note">${dLong(t.date)} · ${km1(t.dist)} km in etwa ${fmtT(t.dur, true)} (${t.src}, ${fmtP(t.dur / t.dist)}/km)</p>
+    <div class="detail-metrics x-tiles">${dm("Gels", c.stops.length, "", `je ${o.gel} g`)}${dm("Kohlenhydrate", nf(c.carbs), "g", `${nf(c.real)} g je Stunde`)}${dm("Trinken", `${nf(c.drink[0])}–${nf(c.drink[1])}`, "ml/h", "nach Durst")}${dm("Natrium", `ca. ${nf(c.na)}`, "mg/h", "Getränk und Gels")}</div>
+    <div class="fuel-o"><div><span class="small muted">Wetter</span><div class="seg" role="group" aria-label="Wetter">${[["cool", "kühl"], ["mild", "mild"], ["warm", "warm"]].map(([k, l]) => `<button type="button" data-ftemp="${k}" aria-pressed="${o.temp === k}">${l}</button>`).join("")}</div></div>
+      <label class="small muted">Gramm je Gel<input id="fuelGel" type="number" inputmode="numeric" min="15" max="50" value="${o.gel}"></label><label class="small muted">Verträglich g/h<input id="fuelMax" type="number" inputmode="numeric" min="30" max="100" step="5" value="${o.max}"></label></div>
+    <div class="eyebrow">Unterwegs</div>
+    <ol class="fuel-t">${c.stops.map((s, i) => `<li><b class="num">km ${km1(s.km)}</b><span>${Math.floor(s.m / 60)}:${pad(s.m % 60)} h</span><span>Gel ${i + 1} mit ein paar Schlucken Wasser</span></li>`).join("")}</ol>
+    ${c.want > c.rate ? `<p class="note">Bei dieser Dauer wären bis ${c.want} g je Stunde sinnvoll. Der Plan bleibt bei deinen ${o.max} g/h; steigere dich in langen Läufen, bevor du mehr nimmst.</p>` : ""}
+    ${c.rate > 60 ? `<p class="note">Über 60 g je Stunde nur mit einer Mischung aus Glukose und Fruktose und nur, wenn du es im Training geübt hast.</p>` : ""}
+    <div class="eyebrow">Davor und danach</div>
+    <ul class="fuel-x">${t.race && long ? `<li><b>1–2 Tage vorher:</b> viel Kohlenhydrate, etwa ${g(8, 10)} am Tag, wenig Ballaststoffe.</li>` : ""}<li><b>2–3 Stunden vorher:</b> gut bekannte Mahlzeit mit etwa ${long ? g(1.5, 2.5) : g(1, 1.5)} Kohlenhydraten.</li><li><b>In der Stunde danach:</b> etwa ${g(1, 1.2)} Kohlenhydrate und ${nf(.3 * c.kg)} g Eiweiß.</li>${t.race ? `<li><b>Rennen:</b> nichts Neues ausprobieren. Teste Gels und Menge vorher im langen Lauf.</li>` : ""}</ul>
+    <p class="note">Richtwerte aus der Sporternährung, gerechnet mit ${nf(c.kg)} kg${S.user && S.user.weight ? " (Coros)" : " (Annahme)"}. Bei Beschwerden oder Erkrankungen gilt ärztlicher Rat.</p>`;
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-fuel]"); if (b) openFuel(b.dataset.fuel); });
+$("fuelBg").addEventListener("click", ev => {
+  if (ev.target === $("fuelBg") || ev.target.closest("[data-fuelx]")) { closeFuel(); return; }
+  const t = ev.target.closest("[data-ftemp]"); if (t) { S.fuelTemp = t.dataset.ftemp; drawFuel(); const n = $("fuelBody").querySelector(`[data-ftemp="${S.fuelTemp}"]`); if (n) n.focus({preventScroll: true}); return; }
+  if (ev.target.closest("[data-fuelfull]")) { const s = $("fuelSheet"), on = !s.classList.contains("full"); s.classList.toggle("full", on); try { if (on && s.requestFullscreen) s.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} }
+});
+$("fuelBg").addEventListener("change", ev => {
+  const lim = {fuelGel: [15, 50], fuelMax: [30, 100]}[ev.target.id]; if (!lim) return;
+  const v = Math.round(+ev.target.value); S.settings[ev.target.id] = v ? Math.max(lim[0], Math.min(lim[1], v)) : null; saveSettings(); drawFuel(); renderFuel();
+});
+/* oberstes Fenster zuerst schließen, darunter offene bleiben stehen */
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("fuelBg").hidden && !document.fullscreenElement) { e.stopImmediatePropagation(); closeFuel(); } }, true);
+
+/* ============ Meilensteine und Eddington-Zahl ============
+   Frühere Jahre werden einmal aus Coros geladen und kompakt gespeichert: "history"/JJJJ = {r: ["MMTT:km", …]}. */
+S.hist0 = {}; S.histBusy = false;
+async function ensureHistory() {
+  if (S.histBusy || S.histDone || !S.yearRecs || !S.mcp) return;
+  S.histBusy = true; let empty = 0;
+  if (S.db) { try { const s = await S.db.collection("history").get(); s.docs.forEach(d => { S.hist0[d.id] = d.data(); }); } catch {} }
+  try {
+    for (let y = pbYear() - 1; y >= 2010 && empty < 2; y--) {
+      if (!S.hist0[y]) {
+        const recs = [];
+        for (let m = 0; m < 12; m += 2) recs.push(...parseRecords(asText(await coros("querySportRecords", {startDate: `${y}${pad(m + 1)}01`, endDate: compact(isoOf(new Date(y, m + 2, 0))), sportTypeCodes: [100, 101, 102, 103], minDistanceKm: 0, maxDistanceKm: 1000,
+          minDurationMinutes: 0, maxDurationMinutes: 10000, maxAveragePace: "", locationKeyword: "", limit: 150}))));
+        const doc = {r: recs.filter(a => a.isRun && a.dist > 0).map(a => a.date.slice(5, 7) + a.date.slice(8) + ":" + Math.round(a.dist * 100) / 100)};
+        S.hist0[y] = doc; if (S.db) { try { await S.db.collection("history").doc(String(y)).set(doc); } catch {} }
+        renderMs();
+      }
+      empty = S.hist0[y].r.length ? 0 : empty + 1;
+    }
+    S.histDone = true;
+  } catch { S.histErr = true; }
+  S.histBusy = false; renderMs(); renderTiles();
+}
+/* größte Zahl E, für die es E Tage mit mindestens E Kilometern gibt */
+function eddington(kms) {
+  const d = kms.map(Math.floor).sort((a, b) => b - a); let e = 0; while (e < d.length && d[e] >= e + 1) e++;
+  return {e, need: e + 1 - d.filter(x => x >= e + 1).length};
+}
+function milestones() {
+  const py = pbYear(), runs = [];
+  Object.entries(S.hist0).forEach(([y, h]) => { if (+y < py) h.r.forEach(x => { const [d, k] = x.split(":"); runs.push({date: `${y}-${d.slice(0, 2)}-${d.slice(2)}`, km: +k}); }); });
+  allActs().forEach(a => { if (a.isRun && a.dist > 0 && +a.date.slice(0, 4) >= py) runs.push({date: a.date, km: a.dist}); });
+  runs.sort((a, b) => a.date.localeCompare(b.date));
+  const L = [], days = {}; let km = 0, long = 0, hm = 0, mar = 0;
+  runs.forEach((r, i) => {
+    const was = km; km += r.km; days[r.date] = (days[r.date] || 0) + r.km;
+    if (Math.floor(km / 1000) > Math.floor(was / 1000)) L.push({date: r.date, t: `${nf(Math.floor(km / 1000) * 1000)} km gelaufen`});
+    if ((i + 1) % 250 === 0) L.push({date: r.date, t: `${nf(i + 1)}. Lauf`});
+    if (r.km >= 21.09) { hm++; if (hm === 1 || hm % 25 === 0) L.push({date: r.date, t: hm === 1 ? "Erster Lauf über Halbmarathon-Distanz" : `${hm}. Lauf ab Halbmarathon-Distanz`}); }
+    if (r.km >= 42.19) { mar++; L.push({date: r.date, t: mar === 1 ? "Erster Lauf über Marathon-Distanz" : `${mar}. Lauf ab Marathon-Distanz`}); }
+    if (r.km > long) { if (long >= 15 && r.km >= long + 1) L.push({date: r.date, t: `Längster Lauf bis dahin: ${km1(r.km)} km`}); long = Math.max(long, r.km); }
+  });
+  const recent = runs.filter(r => r.date > addDays(TODAY, -84)).reduce((s, r) => s + r.km, 0) / 84;
+  const next = (Math.floor(km / 1000) + 1) * 1000, y = TODAY.slice(0, 4);
+  return {runs, km, long, hm, mar, L: L.reverse(), next, eta: recent > 0 ? addDays(TODAY, Math.ceil((next - km) / recent)) : null,
+    ed: eddington(Object.values(days)), edY: eddington(Object.entries(days).filter(([d]) => d.startsWith(y)).map(x => x[1])), since: runs.length ? runs[0].date.slice(0, 4) : ""};
+}
+function renderMs() {
+  const box = $("msBox"); if (!box) return;
+  if (!S.yearRecs) { setHTML(box, `<div class="skeleton">${S.yearErr ? "Die Läufe konnten nicht geladen werden." : "Lade deine Läufe …"}</div>`); return; }
+  const m = milestones(); if (!m.runs.length) { setHTML(box, `<div class="skeleton">Noch keine Läufe.</div>`); return; }
+  $("msNote").textContent = `E ${m.ed.e} · ${nf(m.km)} km`;
+  const pct = (m.km % 1000) / 10;
+  setHTML(box, `<div class="detail-metrics x-tiles">${dm("Eddington-Zahl", m.ed.e, "", `${m.ed.need} × ${m.ed.e + 1} km bis ${m.ed.e + 1}`)}${dm(`Eddington ${TODAY.slice(0, 4)}`, m.edY.e, "", `${m.edY.need} × ${m.edY.e + 1} km bis ${m.edY.e + 1}`)}${dm("Gesamt", nf(m.km), "km", `${nf(m.runs.length)} Läufe seit ${m.since}`)}${dm("Ab HM-Distanz", nf(m.hm), "", `davon ${nf(m.mar)} ab Marathon`)}</div>
+    <div class="ms-next"><span>Nächster Meilenstein: <b>${nf(m.next)} km</b></span><span class="small muted">noch ${nf(m.next - m.km)} km${m.eta ? `, etwa am ${dYr(m.eta)}` : ""}</span></div><div class="meter"><span style="width:${pct.toFixed(0)}%"></span></div>
+    <ul class="yr-list">${m.L.slice(0, 8).map(x => `<li><span>${esc(x.t)}</span><b>${dShort(x.date)}${x.date.slice(0, 4)}${daysBetween(x.date, TODAY) <= 7 ? ` <span class="pill good">neu</span>` : ""}</b></li>`).join("")}</ul>
+    <p class="note">${S.histBusy ? "Frühere Jahre werden noch geladen, die Werte steigen noch. " : S.histErr ? "Frühere Jahre konnten nicht vollständig geladen werden; die App versucht es beim nächsten Start weiter. " : ""}Die Eddington-Zahl E heißt: An E Tagen bist du mindestens E Kilometer gelaufen.</p>`);
+}
+
+/* ============ Datensicherung ============ */
+const BK_COLS = ["plan", "phases", "races", "forecasts", "reviews", "analyses", "efforts", "shoes", "shoeRuns", "shoeDays", "details", "history", "tracks"];
+const bkMsg = t => { $("bkMsg").textContent = t; };
+async function backupSave() {
+  const b = $("bkSave"); b.disabled = true; bkMsg("Lese alle Daten …");
+  try {
+    const out = {app: "laufzentrale", format: 1, at: new Date().toISOString(), settings: {...S.settings}, data: {}}; let n = 0;
+    for (const c of BK_COLS) { const s = await S.db.collection(c).get(); out.data[c] = {}; s.docs.forEach(d => { out.data[c][d.id] = d.data(); n++; }); }
+    bkMsg(`${nf(n)} Einträge gelesen. Bitte das Speichern bestätigen.`);
+    await S.dl.save({filename: `laufzentrale-sicherung-${TODAY}.json`, data: JSON.stringify(out)});
+    S.settings.backupAt = TODAY; saveSettings(); bkMsg(`Gesichert: ${nf(n)} Einträge.`);
+  } catch (e) { bkMsg(e && e.code === "declined" ? "Abgebrochen, es wurde nichts gespeichert." : e && e.code === "rate_limited" ? "Es ist noch eine Speicher-Anfrage offen. Bitte kurz warten." : "Die Sicherung hat nicht geklappt. Es wurde keine Datei gespeichert, bitte erneut versuchen."); }
+  b.disabled = false;
+}
+/* liest eine Sicherungsdatei und gibt nur Einträge bekannter Bereiche mit gültigen Schlüsseln zurück */
+function backupParse(text) {
+  let o; try { o = JSON.parse(text); } catch { return null; }
+  if (!o || o.app !== "laufzentrale" || o.format !== 1 || !o.data || typeof o.data !== "object") return null;
+  const obj = v => !!v && typeof v === "object" && !Array.isArray(v), list = [];
+  BK_COLS.forEach(c => { if (obj(o.data[c])) Object.entries(o.data[c]).forEach(([id, d]) => { if (/^[\w.~:@+-]{1,200}$/.test(id) && !/^\.\.?$/.test(id) && obj(d)) list.push([c, id, d]); }); });
+  return {list, at: typeof o.at === "string" ? o.at.slice(0, 10) : "", settings: obj(o.settings) ? o.settings : null};
+}
+$("bkSave").addEventListener("click", backupSave);
+$("bkLoad").addEventListener("click", () => $("bkFile").click());
+$("bkFile").addEventListener("change", async () => {
+  const f = $("bkFile").files[0]; $("bkFile").value = ""; if (!f) return;
+  const p = backupParse(await f.text()); S.bk = p && p.list.length ? p : null; $("bkAsk").hidden = !S.bk;
+  if (!S.bk) { bkMsg("Das ist keine Sicherung der Laufzentrale."); return; }
+  bkMsg(""); $("bkAskT").textContent = `Sicherung${/^\d{4}-\d{2}-\d{2}$/.test(p.at) ? " vom " + dShort(p.at) + p.at.slice(0, 4) : ""} mit ${nf(p.list.length)} Einträgen einspielen? Gleiche Einträge werden auf den Stand der Datei zurückgesetzt, alles andere bleibt erhalten.`;
+});
+$("bkNo").addEventListener("click", () => { S.bk = null; $("bkAsk").hidden = true; });
+$("bkYes").addEventListener("click", async () => {
+  const p = S.bk; if (!p || !S.db) return; S.bk = null; $("bkAsk").hidden = true; $("bkLoad").disabled = $("bkSave").disabled = true; let n = 0;
+  try {
+    for (const [c, id, d] of p.list) { await S.db.collection(c).doc(id).set(d); if (++n % 20 === 0) bkMsg(`${nf(n)} von ${nf(p.list.length)} eingespielt …`); }
+    if (p.settings) { S.settings = migrateLook(p.settings); applySettings(); saveSettings(); }
+    await loadDb(); bkMsg(`Eingespielt: ${nf(n)} Einträge.`);
+  } catch { bkMsg(`Nach ${nf(n)} von ${nf(p.list.length)} Einträgen abgebrochen. Bitte dieselbe Datei noch einmal einspielen.`); }
+  $("bkLoad").disabled = $("bkSave").disabled = false; bkState();
+});
+function bkState() { $("bkSave").disabled = !S.db || !S.dl; $("bkLoad").disabled = !S.db; $("bkInfo").textContent = S.settings.backupAt ? `Zuletzt gesichert am ${dShort(S.settings.backupAt)}${S.settings.backupAt.slice(0, 4)}.` : "Noch keine Sicherung erstellt."; }
+document.querySelectorAll("#askPick button").forEach(b => b.addEventListener("click", () => { S.settings.askFb = b.dataset.aq === "on"; applySettings(); saveSettings(); }));
 
 /* ============ Kachel-Ansicht (ohne Scrollen) ============
    Jeder Reiter zeigt oben das Wichtigste (TILE_KEEP) und darunter alle übrigen Bereiche als Kacheln mit Kurzinfo.
@@ -5174,7 +5589,8 @@ function tileIcon(g, main, t) {
   const id = main.id, tx = (t.ey + " " + t.title).toLowerCase();
   if (id === "morning") return "moon"; if (id === "sugPanel") return "bolt"; if (id === "anaPanel") return "spark";
   if (id === "todayPlan") return "cal"; if (id === "nextRace") return "flag"; if (id === "kpis") return "grid";
-  if (/bestleist|rückblick|laufjahr/.test(tx)) return "trophy"; if (/schuh|lieblings|zuordnung|vergleich/.test(tx)) return "shoe";
+  if (/pulserholung/.test(tx)) return "heart"; if (/verpflegung/.test(tx)) return "bolt";
+  if (/bestleist|rückblick|laufjahr|meilenstein/.test(tx)) return "trophy"; if (/schuh|lieblings|zuordnung|vergleich/.test(tx)) return "shoe";
   if (/rennen|leistungskurve/.test(tx)) return "flag"; if (/kalender|wochen|saison|zeitstrahl|block/.test(tx)) return "cal";
   if (/form|fitness|ökonomie|sportarten|soll/.test(tx)) return "chart"; if (/fazit|einheiten|läufe/.test(tx)) return "list";
   return "info";
@@ -5217,7 +5633,7 @@ function tileInfo(g) {
     const ks = S.load ? Object.keys(S.load).sort() : []; const l = ks.length ? S.load[ks[ks.length - 1]] : null;
     const weeks = []; if (S.records) for (let i = 11; i >= 0; i--) { const mon = addDays(mondayOf(TODAY), -7 * i), sun = addDays(mon, 6); weeks.push(S.records.filter(x => x.isRun && x.date >= mon && x.date <= sun).reduce((t, x) => t + x.dist, 0)); }
     ey = "Belastung · Umfang"; title = l ? trLoad(l.comment) : "Akut und chronisch"; val = l ? nf(l.ratio, 2) : ""; spark = tileSpark(weeks, true);
-    sub = weeks.length ? `Woche ${nf(weeks[weeks.length - 1])} km · Quote` : "";
+    const mo = monotony(); sub = mo && mo.warn ? "Training sehr gleichförmig" : weeks.length ? `Woche ${nf(weeks[weeks.length - 1])} km · Quote` : ""; if (mo && mo.warn) tone = "warn";
   }
   const dot = main.querySelector(".hints .dot.bad, .dot.bad") ? "bad" : main.querySelector(".hints .dot.warn") ? "warn" : "";
   return {ey: tCut(ey, 30), title: tCut(title || "Bereich", 46), val: tCut(val, 9), sub: tCut(sub, 64), tone: tone || dot, spark};
@@ -5291,7 +5707,7 @@ Element.prototype.scrollIntoView = function (o) {
 /* ============ Alles rendern ============ */
 function renderAll() {
   renderToday(); renderBriefing(); renderAna(); renderActivities(); renderPlan(); renderRaces();
-  renderShoes(); renderMorning(); renderSuggestion(); renderBests(); renderTiles();
+  renderShoes(); renderMorning(); renderSuggestion(); renderBests(); renderHrr(); renderMono(); renderMs(); renderFuel(); renderTiles();
   const yb = $("yrBannerT"); if (yb) yb.textContent = `Dein Laufjahr ${pbYear()}: Kilometer, Highlights, Bestzeiten`;
   $("freshWrap").classList.toggle("off", !(S.records || S.hrv));
   $("freshWrap").title = $("freshLabel").textContent;
@@ -5311,6 +5727,7 @@ const OVERLAYS = {
   yrBg: () => closeYear(),
   shoeBg: () => closeShoeForm(),
   askBg: () => closeAsk(),
+  fuelBg: () => closeFuel(),
   secBg: () => closeSec(),
 };
 new MutationObserver(() => {
@@ -5364,7 +5781,8 @@ addEventListener("popstate", e => {
     return;
   }
   const [mcp, db, sample, user] = await Promise.all([claude.use("mcp"), claude.use("db"), claude.use("sample"), claude.use("user")]);
-  S.mcp = mcp; S.db = db; S.sample = sample;
+  S.mcp = mcp; S.db = db; S.sample = sample; bkState();
+  claude.use("downloads").then(d => { S.dl = d; bkState(); }).catch(() => {});
   if (db) { loadDb(); if (user) loadRemoteSettings(user); else S.settingsReady = true; } else { S.dbError = true; S.settingsReady = true; }
   if (!mcp) {
     $("globalMsg").innerHTML = `<div class="err" style="margin-top:14px">Der Coros-Zugriff ist in dieser Ansicht nicht verfügbar. Öffne das Dashboard in claude.ai und erlaube den Coros-Zugriff, wenn danach gefragt wird.</div>`;
