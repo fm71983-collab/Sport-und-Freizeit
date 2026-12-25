@@ -220,7 +220,18 @@ html.sp-on,html.sp-on body{overflow:hidden}
 @media(max-width:820px){.hx{grid-template-columns:1fr;padding:22px 20px;gap:18px}.hx-ready{justify-content:flex-start}}
 @media(max-width:560px){.hx{padding:20px 18px}.hx .reasons{display:none}.hx-ready{align-items:center;gap:14px}.hx .hx-ring{width:112px;height:112px}.hx-ring .ring-label .bignum{font-size:38px}.hx-ring .ring-label small{font-size:12px}.hx .state{font-size:20px;margin:2px 0 0}.hx-greet{margin-bottom:10px}.hx-brief-t{font-size:14.5px}.hx-chip{font-size:13px;padding:6px 11px 6px 9px}}
 /* Wochenleiste */
-.wkstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
+.wkstrip{margin-top:14px;min-width:0}
+/* Wochen nebeneinander zum Wischen: ein Einrastpunkt je Woche; der Innenabstand lässt Platz für den Ring um „heute“ */
+.wk-sc{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:-4px;overscroll-behavior-x:contain}
+.wk-sc::-webkit-scrollbar{display:none}
+.wk-pg{flex:0 0 100%;min-width:0;padding:4px;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wk-bar{display:flex;align-items:center;gap:6px;min-height:32px;margin-bottom:6px;font-size:13px;color:var(--muted)}
+.wk-bar b{color:var(--ink)}.wk-bar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-bar button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;min-width:32px;height:32px;padding:0 8px;border-radius:var(--radius-s);display:grid;place-items:center}
+.wk-bar button:hover{color:var(--ink);background:var(--surface-2)}.wk-bar button:disabled{opacity:.3}
+.wk-bar button[hidden]{display:none}.wk-bar [data-wkgo="0"]{color:var(--accent)}
+.wk-bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(pointer:coarse){.wk-bar{margin-bottom:0}.wk-bar button{min-width:44px;height:44px;margin-block:-6px}}
 .wk-d{position:relative;border:var(--panel-border);background:var(--surface);border-radius:var(--radius-s);padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;box-shadow:var(--shadow);min-width:0;color:var(--ink);font:inherit}
 :root[data-skin="mag"] .wk-d{border:0;border-top:3px solid var(--ink);border-radius:0;box-shadow:none;background:transparent}
 .wk-d:hover{border-color:var(--accent)}
@@ -235,7 +246,7 @@ html.sp-on,html.sp-on body{overflow:hidden}
 :root[data-skin="watch"] .wk-d.today{box-shadow:0 0 18px color-mix(in srgb,var(--accent) 35%,transparent)}
 .wk-d.today .wd{color:var(--accent)}
 .wk-d.past:not(.today) .dn{opacity:.55}
-@media(max-width:520px){.wkstrip{gap:4px}.wk-d{padding:8px 1px 7px;gap:4px}.wk-d .dn{font-size:18px}.wk-d .bub{width:24px;height:24px;font-size:12px}.wk-d .km{font-size:12px;letter-spacing:-.02em}}
+@media(max-width:520px){.wk-pg{gap:4px}.wk-d{padding:8px 1px 7px;gap:4px}.wk-d .dn{font-size:18px}.wk-d .bub{width:24px;height:24px;font-size:12px}.wk-d .km{font-size:12px;letter-spacing:-.02em}}
 @media(max-width:400px){.wk-d .km{display:none}.wk-d .wd{font-size:12px;letter-spacing:.04em}}
 .hero2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
 @media(max-width:760px){.hero2{grid-template-columns:1fr}}
@@ -1305,7 +1316,7 @@ html.ov-on,html.ov-on body{overflow:hidden}html.ov-on{scrollbar-gutter:stable}
         </div>
       </div>
     </section>
-    <div class="wkstrip" id="weekStrip" aria-label="Diese Woche"></div>
+    <div class="wkstrip" id="weekStrip" role="group" aria-label="Wochenübersicht"><div class="wk-bar"><span id="wkLab" aria-live="polite"></span><button type="button" data-wkgo="0" hidden>Heute</button><button type="button" data-wkgo="-1" aria-label="Vorige Woche"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-wkgo="1" aria-label="Nächste Woche"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="wk-sc" id="wkSc"></div></div>
     <div class="mbx mt"><section class="panel" id="morning" aria-label="Morgenbericht"></section><section class="panel" id="sugPanel" aria-label="Trainingsvorschlag"></section></div>
     <section class="panel mt ana" id="anaPanel" aria-labelledby="anaTitle">
       <div class="panel-head">
@@ -2254,7 +2265,8 @@ function renderHeroX(r) {
   { const m = parseIso(TODAY).getMonth(); if (m === 11 || (m === 0 && parseIso(TODAY).getDate() < 15)) chips.push(`<button class="hx-chip" type="button" data-hx="year" style="--dot:var(--c4)"><i></i><span>Dein Laufjahr <b>${pbYear()}</b></span></button>`); }
   setHTML($("heroChips"), chips.join(""));
   // Wochenleiste
-  const mon = mondayOf(TODAY); const cells = [];
+  const cells = [], [w0, w1] = stripRange();
+  for (let w = w0; w <= w1; w++) { cells.push(`<div class="wk-pg">`); const mon = addDays(mondayOf(TODAY), w * 7);
   for (let i = 0; i < 7; i++) {
     const d = addDays(mon, i); const q = S.plan[d]; const st = dayStatus(d);
     const ok = st.state === "ok" && q && q.type !== "rest", miss = st.state === "miss";
@@ -2264,9 +2276,36 @@ function renderHeroX(r) {
       <span class="wd">${WD[parseIso(d).getDay()]}</span><span class="dn">${parseIso(d).getDate()}</span>
       <span class="bub${q ? " has" : ""}${ok ? " ok" : ""}${miss ? " miss" : ""}${q ? " t-" + esc(q.type) : ""}">${ok ? "✓" : miss ? "✕" : letter}</span>
       <span class="km">${km ? km + " km" : "&nbsp;"}</span></button>`);
-  }
-  setHTML($("weekStrip"), cells.join(""));
+  } cells.push(`</div>`); }
+  setHTML($("wkSc"), cells.join("")); STRIP.min = w0; STRIP.max = w1; STRIP.w = Math.max(w0, Math.min(w1, STRIP.w)); stripTo(STRIP.w); stripLabel();
 }
+/* Wochenleiste: w = Wochen ab heute. Zurück so weit, wie Läufe geladen sind (90 Tage), voraus bis zum Ende des Plans (mindestens eine, höchstens 16 Wochen) */
+const STRIP = {w: 0, min: 0, max: 0, W: 0};
+function stripRange() {
+  const last = Object.keys(S.plan).sort().pop();
+  return [-12, Math.max(1, Math.min(16, last ? Math.round(daysBetween(mondayOf(TODAY), mondayOf(last)) / 7) : 1))];
+}
+function stripTo(w, smooth) {
+  const sc = $("wkSc"); if (!sc.clientWidth) return;
+  sc.scrollTo({left: (w - STRIP.min) * sc.clientWidth, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant"});
+}
+function stripLabel() {
+  const w = STRIP.w, a = addDays(mondayOf(TODAY), w * 7), b = addDays(a, 6), n = Math.abs(w);
+  setHTML($("wkLab"), `<b>${w === 0 ? "Diese Woche" : w === -1 ? "Letzte Woche" : w === 1 ? "Nächste Woche" : w < 0 ? `Vor ${n} Wochen` : `In ${n} Wochen`}</b> · ${dShort(a)}–${dShort(b)}`);
+  const q = k => $("weekStrip").querySelector(`[data-wkgo="${k}"]`); q(0).hidden = w === 0; q(-1).disabled = w <= STRIP.min; q(1).disabled = w >= STRIP.max;
+  /* nur die sichtbare Woche ist per Tastatur und Vorleser erreichbar */
+  [...$("wkSc").children].forEach((p, i) => { p.inert = i + STRIP.min !== w; });
+}
+$("wkSc").addEventListener("scroll", () => {
+  const sc = $("wkSc"); if (!sc.clientWidth || sc.clientWidth !== STRIP.W) return; // Breite ändert sich gerade: Woche behalten
+  const w = Math.max(STRIP.min, Math.min(STRIP.max, STRIP.min + Math.round(sc.scrollLeft / sc.clientWidth)));
+  if (w !== STRIP.w) { STRIP.w = w; stripLabel(); if (!$("dayPop").hidden) closeDayPop(); }
+}, {passive: true});
+new ResizeObserver(() => { const W = $("wkSc").clientWidth; if (W && W !== STRIP.W) { STRIP.W = W; stripTo(STRIP.w); } }).observe($("wkSc"));
+$("weekStrip").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-wkgo]"); if (!b) return; const k = +b.dataset.wkgo;
+  stripTo(k ? Math.max(STRIP.min, Math.min(STRIP.max, STRIP.w + k)) : 0, Math.abs(STRIP.w) < 4 || k !== 0);
+});
 $("heroChips").addEventListener("click", ev => {
   const c = ev.target.closest("[data-hx]"); if (!c) return; const k = c.dataset.hx;
   if (k === "race") showView("rennen", true); else if (k === "week") showView("plan", true);
